@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CallShield AI - Smart Call Protection</title>
+<meta name="description" content="CallShield AI: secure internet voice calls between registered users, with call safety tools.">
+<meta name="theme-color" content="#1A73E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231A73E8'/%3E%3Ccircle cx='12' cy='12' r='5' fill='white'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.4/dist/umd/supabase.js"></script>
+<style>
+:root{--pri:#1A73E8;--pri2:#1557B0;--ok:#16A34A;--bad:#DC2626;--warn:#F59E0B;--sky:#0EA5E9;--vio:#7C3AED;--bg:#F1F4FA;--card:#fff;--tx:#1F2937;--mut:#6B7280;--bd:#E7ECF4;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.07);--r:18px}
+body.dark{--bg:#0D1321;--card:#162036;--tx:#E6ECF8;--mut:#93A0BA;--bd:#24304B;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .3s,color .3s;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.hide{display:none!important}
+.top{position:sticky;top:0;height:60px;background:linear-gradient(90deg,var(--pri),#4C8DF6);color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;z-index:20;box-shadow:0 4px 14px rgba(26,115,232,.25)}
+.menu-btn{background:none;border:0;width:42px;height:42px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;padding:0;transition:background .2s}
+.menu-btn:hover{background:rgba(255,255,255,.16)}
+.menu-btn span{display:block;width:20px;height:2px;background:#fff;border-radius:2px}
+.ttl{font-weight:700;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{background:rgba(255,255,255,.16);border:0;color:#fff;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.2);color:#fff;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:#fff;display:inline-block}
+.chip.off{background:#9CA3AF}.chip.on{background:var(--ok)}
+.ov{position:fixed;inset:0;background:rgba(10,15,30,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:25}
+.ov.open{opacity:1;pointer-events:auto}
+.menu{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:84vw;background:var(--card);transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:30;display:flex;flex-direction:column;box-shadow:4px 0 24px rgba(0,0,0,.2)}
+.menu.open{transform:none}
+.mhead{background:linear-gradient(135deg,var(--pri),var(--vio));color:#fff;padding:26px 18px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+.logo-mk{width:34px;height:34px;border-radius:50%;background:#fff;position:relative;flex:none}
+.logo-mk::after{content:"";position:absolute;inset:10px;background:var(--pri);border-radius:50%}
+#nav{padding:10px;flex:1;overflow-y:auto}
+#nav button{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:12px;border-radius:14px;font-size:15px;font-weight:600;color:var(--tx);cursor:pointer;text-align:left;transition:background .2s}
+#nav button:hover{background:var(--bg)}
+#nav button.on{background:var(--bg);color:var(--pri)}
+#nav button.danger{color:var(--bad);margin-top:8px}
+.mi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--bg);flex:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bd);scrollbar-width:none;position:sticky;top:60px;z-index:15}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:7px;border:0;background:var(--bg);color:var(--mut);padding:9px 15px;border-radius:99px;cursor:pointer;font:600 14px/1 system-ui,sans-serif;transition:all .2s}
+.tab.on{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(26,115,232,.35)}
+main{padding:16px;max-width:920px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:14px;}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+h2{margin:0;font-size:22px}
+h3{margin:0 0 12px;font-size:16px}
+.hero{background:linear-gradient(135deg,var(--pri),var(--vio));color:#fff;border-radius:22px;padding:22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 30px rgba(124,58,237,.3);margin-bottom:16px}
+.hero .muted{color:rgba(255,255,255,.8);font-size:14px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qa-b{background:var(--card);border:0;border-radius:var(--r);padding:14px 6px;box-shadow:var(--sh);color:var(--tx);font:600 13px system-ui,sans-serif;cursor:pointer;transition:transform .15s}
+.qa-b:active{transform:scale(.96)}
+.qa-ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;margin:0 auto 8px;color:#fff}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.stat{margin:0}
+.stat-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;margin-bottom:10px}
+.stat b{font-size:24px;display:block}
+.stat span{color:var(--mut);font-size:13px}
+.sm{font-size:12px}
+.muted{color:var(--mut)}
+.grow{flex:1;min-width:0}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--vio));color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.avatar.big{width:58px;height:58px;font-size:22px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5)}
+.row-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.row-item:last-child{border-bottom:0}
+.dir{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;background:var(--ok)}
+.dir.bad{background:var(--bad)}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#9CA3AF;display:inline-block;margin-right:5px}
+.status-dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+.sec-h{display:flex;justify-content:space-between;align-items:center}
+.btn{background:var(--pri);color:#fff;border:0;padding:11px 20px;border-radius:99px;cursor:pointer;font-weight:600;font-size:14px;transition:transform .15s,box-shadow .2s}
+.btn:hover{box-shadow:0 6px 16px rgba(26,115,232,.3)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.end{background:var(--bad)}
+.sm-btn{padding:8px 14px;font-size:13px}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:var(--pri);transition:transform .15s;text-decoration:none;flex:none}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn:disabled{opacity:.4;cursor:not-allowed}
+.icon-btn.call-btn{background:var(--ok)}
+.icon-btn.end-btn{background:var(--bad)}
+.icon-btn.ghost{background:var(--bg);color:var(--pri)}
+.search{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;color:var(--mut)}
+.search input{flex:1;border:0;background:transparent;color:var(--tx);font:inherit;font-size:15px;padding:8px 0;outline:none;min-width:0}
+input:not([type=checkbox]){background:var(--bg);color:var(--tx);border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;width:100%;outline:none}
+input:focus{box-shadow:0 0 0 2px var(--pri)}
+.rec-card{display:flex;justify-content:center}
+.rec-main{display:flex;align-items:center;gap:16px}
+.rec-btn{width:70px;height:70px;border-radius:50%;border:0;background:var(--bad);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 22px rgba(220,38,38,.35);transition:transform .15s;flex:none}
+.rec-btn:active{transform:scale(.92)}
+.rec-btn.on{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}
+.dot-r{width:24px;height:24px;border-radius:50%;background:#fff;display:block}
+.sq{width:22px;height:22px;border-radius:5px;background:#fff;display:block}
+.rec-item{padding:12px 0;border-bottom:1px solid var(--bd)}
+.aud{width:100%;margin-top:4px;height:40px}
+.empty{color:var(--mut);text-align:center;padding:26px 8px;font-size:14px}
+.empty-ic{width:56px;height:56px;border-radius:50%;background:var(--bg);display:grid;place-items:center;margin:0 auto 10px;color:var(--mut)}
+.section-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:20px 4px 8px;font-weight:700}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.set-row:last-child{border-bottom:0}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);padding:10px;border-radius:11px;font:600 14px system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:var(--sh)}
+.sel{background:var(--bg);color:var(--tx);border:0;border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;max-width:190px}
+.switch{position:relative;width:50px;height:30px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch i{position:absolute;inset:0;background:#CBD2DE;border-radius:99px;transition:background .25s}
+.switch i::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .25s}
+.switch input:checked+i{background:var(--ok)}
+.switch input:checked+i::after{transform:translateX(20px)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 20px;border-radius:99px;z-index:70;animation:fade 3s forwards;font-size:14px;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+.notice{border-left:4px solid var(--warn);background:#FFFBEB;color:#4B5563;font-size:13px}
+body.dark .notice{background:#2A2412;color:#E8D9A8}
+#callLayer:empty{display:none}
+.callscr{position:fixed;inset:0;background:linear-gradient(170deg,#1A73E8 0%,#1557B0 55%,#0F3E86 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 24px 48px;z-index:60}
+.cinfo{text-align:center}
+.cinfo h2{color:#fff;margin:18px 0 6px;font-size:26px}
+.cstat{opacity:.9;font-size:16px;font-variant-numeric:tabular-nums}
+.callscr .avatar{width:118px;height:118px;font-size:46px;background:#fff;color:var(--pri);margin:0 auto}
+.ring{animation:ring 1.3s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}100%{box-shadow:0 0 0 34px rgba(255,255,255,0)}}
+.wave2{width:100%;max-width:340px;height:70px}
+.cbtns{display:flex;gap:34px;justify-content:center;align-items:flex-start}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px}
+.circle{width:74px;height:74px;border-radius:50%;border:0;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25);transition:transform .15s;margin:0}
+.circle:active{transform:scale(.92)}
+.circle.call{background:var(--ok)}
+.circle.end{background:var(--bad)}
+.circle.ghost{background:rgba(255,255,255,.22)}
+.circle.ghost.on{background:#fff;color:var(--pri)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:40;padding:14px}
+.modal .card{max-width:380px;width:100%;margin:0;animation:pop .25s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.meter{height:12px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--warn),var(--bad));transition:width .08s}
+.ta{resize:vertical;min-height:80px;font-family:inherit}
+.res{margin-top:12px;padding:12px;background:var(--bg);border-radius:14px}
+.res p{margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:900px){main{padding:24px}}
+
+/* ---- Typography: clear hierarchy ---- */
+body{font-size:15px;line-height:1.6;font-weight:400;letter-spacing:.1px}
+p{font-size:15px;line-height:1.65;margin:0 0 10px;color:var(--tx)}
+b{font-weight:600}
+h2{font-size:24px;font-weight:800;line-height:1.3;margin:0 0 12px;color:var(--tx);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px;text-decoration-color:var(--pri)}
+h3{font-size:18px;font-weight:700;line-height:1.35;margin:0 0 14px;color:var(--tx);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--pri)}
+.hero h2{color:#fff;text-decoration-color:rgba(255,255,255,.85)}
+.section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--pri);margin:26px 4px 12px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--pri)}
+.sm,.muted{font-size:13px;line-height:1.5;font-weight:400}
+.set-row{font-size:15px;font-weight:500}
+.line,.row-item{font-size:15px}
+.ttl{font-size:18px;font-weight:700}
+.card{padding:20px}
+main{padding-bottom:104px}
+/* ---- Bottom navigation bar ---- */
+.bnav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;background:var(--card);border-top:1px solid var(--bd);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:22;box-shadow:0 -6px 18px rgba(16,24,40,.08)}
+.bnav button{flex:1;max-width:120px;border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px system-ui,sans-serif;cursor:pointer;padding:4px 2px;border-radius:14px}
+.bnav button .bi{width:52px;height:32px;border-radius:99px;display:grid;place-items:center;transition:background .25s,color .25s}
+.bnav button.on{color:var(--pri)}
+.bnav button.on .bi{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(26,115,232,.35)}
+.bnav button:active{transform:scale(.94)}
+
+/* ---- v9 polish ---- */
+.top{height:auto;flex-direction:column;align-items:stretch;padding:0 0 12px;gap:0;background:linear-gradient(110deg,#1A73E8 0%,#3B82F6 55%,#7C3AED 100%);box-shadow:0 8px 24px rgba(26,115,232,.28)}
+.topbar{height:60px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.top .ttl{color:#fff;font-size:19px;font-weight:700;letter-spacing:-.2px}
+.top .tabs{position:static;background:transparent;border:0;padding:0 12px;box-shadow:none}
+.top .tab{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.top .tab:hover{background:rgba(255,255,255,.26)}
+.top .tab.on{background:#fff;color:var(--pri);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.top .chip{background:rgba(255,255,255,.22)}
+.top .chip.on{background:var(--ok)}
+main{padding-bottom:28px}
+.card{border:1px solid var(--bd);border-radius:20px}
+.btn{letter-spacing:.2px;font-weight:600}
+.stat b{letter-spacing:-.5px}
+
+/* ---- v10: keypad, call keypad, lists ---- */
+main{padding-bottom:104px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:14px auto}
+.key{height:66px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:transform .12s,background .2s}
+.key b{font-size:24px;font-weight:600}
+.key small{font-size:10px;letter-spacing:2px;color:var(--mut);margin-top:3px}
+.key:active{transform:scale(.92)}
+.keys .key:active{background:#DCE6F7}
+.keys .key:has(svg){}
+.incall-kp{width:100%;max-width:320px}
+.incall-kp .keys{margin:0 auto;gap:10px}
+.incall-kp .key{background:rgba(255,255,255,.18);color:#fff;height:56px}
+.incall-kp .key b{font-size:22px}
+.incall-kp .key small{display:none}
+.dial-disp{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dial-disp input{font-size:22px;text-align:center;letter-spacing:1px;flex:1}
+.dial-del{background:var(--bg);border:0;width:46px;height:46px;border-radius:50%;cursor:pointer;color:var(--mut);display:grid;place-items:center;flex:none}
+.dial-call{display:flex;justify-content:center;margin-top:14px}
+.dial-call .circle{width:72px;height:72px}
+.center{text-align:center}
+#view.enter .card{animation:rise .35s both}
+
+/* ---- v12 ---- */
+.gear{margin-left:auto;background:rgba(255,255,255,.16);border:0;color:#fff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;transition:background .2s,transform .15s}
+.gear:hover{background:rgba(255,255,255,.26)}
+.gear:active{transform:scale(.92)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+body{-webkit-text-size-adjust:100%}
+.set-row>span:first-child{color:var(--tx)}
+
+/* ---- v13 components ---- */
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:2px}
+.dialer{max-width:420px;margin-left:auto;margin-right:auto}
+.dial-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dial-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.dial-actions .circle{width:72px;height:72px}
+.pill-btn{background:var(--bg);color:var(--pri);border:0;padding:10px 14px;border-radius:99px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pill-btn:disabled{opacity:.45;cursor:not-allowed}
+.save-form{display:flex;gap:8px;margin-top:14px}
+.save-form input{flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
+.form-grid input{min-width:0}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tool{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:var(--sh)}
+.tool-h{display:flex;align-items:center;gap:12px}
+.tool-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.tool .res{margin-top:14px}
+.tool .ta{margin-top:0}
+.tool .meter{margin-top:14px}
+
+/* ---- v14: drawer and polish ---- */
+.menu{width:300px;background:var(--card);border-right:1px solid var(--bd);box-shadow:8px 0 30px rgba(16,24,40,.18)}
+.mhead{background:linear-gradient(135deg,var(--pri) 0%,var(--vio) 100%);color:#fff;padding:22px 18px 16px;display:block;font-size:inherit;font-weight:inherit;gap:0}
+.mhead::after{display:none}
+.mprof{display:flex;align-items:center;gap:14px}
+.mname{display:flex;flex-direction:column;min-width:0}
+.mname b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.mname .sm{color:rgba(255,255,255,.82);letter-spacing:.5px}
+.mstate{margin-top:14px}
+.mstate .chip{background:rgba(255,255,255,.2)}
+.mstate .chip.on{background:var(--ok)}
+.mstate .chip.off{background:rgba(255,255,255,.28)}
+.avatar.lg{width:56px;height:56px;font-size:22px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);flex:none}
+.mnav{flex:1;overflow-y:auto;padding:8px 10px}
+.mgroup{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding:14px 10px 6px}
+.mitem{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;border-radius:14px;padding:9px 10px;cursor:pointer;color:var(--tx);font-size:15px;font-weight:500;text-align:left;position:relative;transition:background .2s}
+.mitem:hover{background:var(--bg)}
+.mitem.on{background:var(--bg);font-weight:700;color:var(--pri)}
+.mitem.on::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--pri)}
+.mtile{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);flex:none}
+.mitem.on .mtile{background:var(--c);color:#fff}
+.mlabel{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mfoot{padding:14px 18px 18px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:10px}
+.mlogout{width:100%;background:transparent;border:1px solid var(--bad);color:var(--bad);padding:11px;border-radius:14px;font-weight:700;cursor:pointer;font-size:14px}
+.mlogout:hover{background:var(--bad);color:#fff}
+.card{transition:box-shadow .2s}
+.card:hover{box-shadow:0 2px 6px rgba(16,24,40,.06),0 10px 26px rgba(16,24,40,.08)}
+.section-title{letter-spacing:.09em}
+.btn{transition:transform .15s,box-shadow .2s,background .2s}
+.tool{transition:transform .2s,box-shadow .2s}
+.tool:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,24,40,.1)}
+
+/* ---- v15: database panel ---- */
+.db-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sqlbox{margin-top:14px}
+.sqlbox summary{cursor:pointer;font-weight:600;color:var(--pri);padding:6px 0}
+.sqlbox pre{white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;max-height:340px;overflow:auto;background:var(--bg);padding:14px;border-radius:14px;margin:8px 0 0}
+.row{display:flex;gap:8px}.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--card);font-weight:700;font-size:13px}
+/* ---- Login page ---- */
+#auth{min-height:100vh;background:linear-gradient(160deg,#1A73E8 0%,#4F5BD5 45%,#7C3AED 100%);display:flex;justify-content:center;align-items:flex-start;padding:28px 16px}
+.awrap{width:100%;max-width:410px;margin:auto}
+.abrand{color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;margin-bottom:20px}
+.abrand b{font-size:24px;font-weight:800;margin-top:10px}
+.abrand span:last-child{font-size:13px;opacity:.85}
+.ashield{width:66px;height:66px;border-radius:22px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.acard{background:var(--card);border-radius:28px;padding:26px 22px;box-shadow:0 24px 60px rgba(10,20,60,.3)}
+.acard h1{margin:0;font-size:22px;text-align:center}
+.asub{color:var(--mut);text-align:center;font-size:14px;margin:2px 0 18px}
+.agoogle{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px;border-radius:16px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:600 15px system-ui,sans-serif;cursor:pointer}
+.agoogle:hover{background:var(--bg)}
+.ag{width:24px;height:24px;border-radius:50%;background:#1A73E8;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.aor{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:16px 0}
+.aor::before,.aor::after{content:"";flex:1;height:1px;background:var(--bd)}
+.af{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+.ain{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:0 12px;color:var(--mut);border:1.5px solid transparent}
+.ain:focus-within{border-color:var(--pri)}
+.ain input:not([type=checkbox]){box-shadow:none;background:transparent;padding:13px 0;min-width:0;flex:1;outline:none}
+.aeye,.alink{background:none;border:0;color:var(--pri);font-weight:700;font-size:13px;cursor:pointer;padding:4px}
+.right{display:block;margin:8px 0 0 auto}
+.center-link{display:block;margin:14px auto 0}
+.asubmit{width:100%;margin-top:16px;padding:14px;border:0;border-radius:16px;background:linear-gradient(90deg,#1A73E8,#7C3AED);color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 22px rgba(90,70,220,.35)}
+#auth button:disabled{opacity:.5;cursor:not-allowed}
+.amsg{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px}
+.amsg.ok{background:#ECFDF5;color:#065F46}
+.gbox{background:#fff;color:#1F2937;border-radius:16px;padding:10px 14px;max-width:340px;font-size:13px;text-align:center}.gbox p{color:#1F2937;font-size:13px}.gbox .row{justify-content:center}.callscr{overflow-y:auto;gap:12px}
+.afoot{color:rgba(255,255,255,.85);text-align:center;font-size:12px;margin:16px 0 0}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.prof-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.prof-av{width:64px;height:64px;font-size:26px}
+.fab{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:#1A73E8;color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(26,115,232,.45);cursor:pointer;z-index:25}
+.bub{max-width:78%;padding:8px 12px;border-radius:16px;margin:6px 0;font-size:15px;word-wrap:break-word}
+.bub small{display:block;font-size:11px;opacity:.75;margin-top:3px;text-align:right}
+.bub.mine{margin-left:auto;background:#1A73E8;color:#fff;border-bottom-right-radius:4px}
+.bub.theirs{background:var(--bg);color:var(--tx);border-bottom-left-radius:4px}
+.thread{display:flex;flex-direction:column;min-height:40vh;max-height:60vh;overflow-y:auto;padding:8px 4px}
+.composer{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0;background:var(--card)}
+.composer input{flex:1}
+.chat-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.wa{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#E5DDD5}
+.wa-head{flex:none;height:60px;background:linear-gradient(90deg,var(--pri),#4C8DF6);color:#fff;display:flex;align-items:center;gap:8px;padding:0 8px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.wa-head .sm{opacity:.85}
+.wa-ibtn{background:none;border:0;color:#fff;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none}
+.wa-av{width:40px;height:40px;font-size:16px;flex:none}
+.wa-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:10px 12px}
+.wa-foot{flex:none;display:flex;align-items:center;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#F0F2F5}
+.wa-in{flex:1;min-width:0;border:0;border-radius:22px;padding:11px 14px;background:#fff;font-size:15px;outline:none}
+.wa-btn{width:46px;height:46px;border-radius:50%;border:0;background:#1A73E8;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.wa-btn.ghost{background:transparent;color:#DC2626;width:40px;height:40px}
+.wa-msg{max-width:82%;padding:6px 8px 4px;border-radius:9px;margin:3px 0;box-shadow:0 1px .5px rgba(0,0,0,.13);font-size:15px;word-wrap:break-word;color:#111}
+.wa-out{align-self:flex-end;background:#D9FDD3;border-top-right-radius:2px}
+.wa-inc{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.wa-time{display:block;text-align:right;font-size:11px;color:#667781;margin-top:2px}
+.wa-rec{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#fff;border-radius:22px;padding:6px 10px}
+.rdot{width:10px;height:10px;border-radius:50%;background:#DC2626;flex:none;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.recv{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#000}
+.wa-row{display:flex;align-items:center;gap:12px;padding:12px 4px;cursor:pointer;border-bottom:1px solid var(--bd)}
+.day{align-self:center;margin:8px 0;background:rgba(225,245,254,.95);border-radius:8px;padding:4px 10px;font-size:12px;color:#54656F;box-shadow:0 1px .5px rgba(0,0,0,.1)}
+.quote{border-left:3px solid #1A73E8;background:rgba(0,0,0,.05);border-radius:6px;padding:4px 8px;margin-bottom:4px;font-size:13px;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wa-who{font-size:12px;font-weight:700;margin-bottom:2px}
+.reply-bar{display:flex;align-items:center;gap:8px;background:#F0F2F5;border-top:1px solid var(--bd);border-left:4px solid #1A73E8;padding:6px 10px}
+.wa-hdr-tap{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.wa-head{padding-top:env(safe-area-inset-top,0px);height:auto;min-height:60px}
+
+/* ---- v6 polish ---- */
+.dial-actions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.dial-actions .pill-btn{width:100%;justify-content:center;padding:12px 8px;white-space:nowrap}
+.dial-actions .circle{justify-self:center}
+.pill-btn:disabled{opacity:.45;cursor:not-allowed}
+.top{border-radius:0 0 26px 26px;box-shadow:0 10px 30px rgba(26,115,232,.3)}
+.hbtn,.menu-btn{transition:transform .15s,background .2s}
+.hbtn:active,.menu-btn:active{transform:scale(.92)}
+.menu-btn{background:rgba(255,255,255,.12);border-radius:14px}
+.mhead{border-bottom-right-radius:26px;position:relative;overflow:hidden}
+.mhead::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+.mitem{border-radius:16px;transition:background .2s,transform .15s}
+.mitem:active{transform:scale(.98)}
+.bnav{background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(16,24,40,.12)}
+.bnav button .bi{transition:transform .25s}
+.bnav button.on .bi{transform:translateY(-2px)}
+#auth{position:relative;overflow:hidden;min-height:100vh;align-items:center;background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.25),transparent 42%),radial-gradient(circle at 92% 88%,rgba(255,255,255,.18),transparent 46%),linear-gradient(160deg,#1A73E8 0%,#4F5BD5 45%,#7C3AED 100%)}
+.awrap{width:100%;max-width:420px;margin:auto}
+.abrand{margin-bottom:22px}
+.ashield{width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.38),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.5);box-shadow:0 14px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4);animation:csFloat 3.2s ease-in-out infinite}
+@keyframes csFloat{50%{transform:translateY(-6px)}}
+.abrand b{font-size:28px;letter-spacing:-.4px;margin-top:14px}
+.acard{border-radius:30px;padding:28px 24px;background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.7)}
+.acard h1{background:linear-gradient(90deg,#1A73E8,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:24px;font-weight:800}
+.asub{text-align:center;color:var(--mut);margin:6px 0 4px}
+.agoogle{border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(16,24,40,.08);transition:transform .15s,box-shadow .2s}
+.agoogle:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,24,40,.12)}
+.ain{background:#F3F6FD;border-radius:16px;min-height:52px;transition:background .2s,box-shadow .2s}
+.ain:focus-within{background:#fff;box-shadow:0 0 0 4px rgba(26,115,232,.12);border-color:var(--pri)}
+#auth .btn{border-radius:18px;padding:15px;font-size:16px;font-weight:700;box-shadow:0 12px 26px rgba(26,115,232,.3)}
+.afoot{opacity:.9}
+</style>
+</head>
+<body>
+<div id="auth" class="hide"></div>
+<div id="app" class="hide">
+  <header class="top">
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleMenu()" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <div class="ttl" id="title"></div>
+      <button class="gear" id="gearBtn" aria-label="Settings" onclick="go('set')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+    </div>
+  </header>
+  <div class="ov" id="ov" onclick="toggleMenu()"></div>
+  <aside class="menu" id="menu" aria-label="Main menu">
+    <div class="mhead" id="mhead"></div>
+    <nav id="nav" class="mnav" aria-label="Sections"></nav>
+    <div class="mfoot">
+      <div class="sm muted">CallShield 15.0 &middot; Credit by Danish</div>
+      <button class="mlogout" onclick="logout()">Sign out</button>
+    </div>
+  </aside>
+  <main>
+    <div class="card notice">Android security rules do not allow normal apps to capture cellular call audio. This app is for internet voice calls between registered users. Recordings use your own microphone, or the other person’s voice only after they agree on screen.</div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="callLayer"></div>
+<nav class="bnav" id="bnav"></nav>
+<div id="modal"></div>
+
+<script>
+const CFG={url:'https://rftjanilgksjiqgmmjei.supabase.co',key:'sb_publishable_sJTdUUZxvTrNaI5jCAAfCw_Zgn0VoSg',stun:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302'],
+  // TURN (mobile data par calls ke liye): {urls:'turn:HOST:3478',username:'USER',credential:'PASS'}
+  turn:[]};
+const CHANNEL='ai-call-signal';
+const configured=!CFG.url.startsWith('YOUR_');
+const sb=(configured&&window.supabase)?window.supabase.createClient(CFG.url,CFG.key):null;
+
+const S={prefs:{theme:'light',ringtone:true,quality:'high',retention:30,consent:false,vibrate:true,dnd:false,favs:[],blocked:[]},user:null,name:'',view:'home',online:[],netOk:false,consent:false,call:null,history:[],recs:[],results:[],q:'',recOn:false,logs:[],threats:[]};
+const DEFAULT_PREFS=JSON.stringify(S.prefs);
+const URL_AT_LOAD=location.hash+'&'+location.search.slice(1);
+let ch=null,mr=null,stm=null,chunks=[],recStart=0,actx=null,an=null,tick=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jsq=s=>esc(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n\u2028\u2029]/g,' '));
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const initial=n=>esc((n||'?').charAt(0).toUpperCase());
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+function toggleMenu(){$('menu').classList.toggle('open');$('ov').classList.toggle('open')}
+function closeM(){$('modal').innerHTML=''}
+function go(v){if(mtCtx&&v!=='tools')stopMic();S.view=v;if($('menu').classList.contains('open'))toggleMenu();render()}
+
+/* ---------- AUTH (Google + email and password) ---------- */
+const A={mode:'signin',msg:'',ok:false,busy:false,email:'',un:''};
+const backUrl=()=>location.origin+location.pathname;
+const AUTH_TEXT={signin:['Welcome back','Sign in to make secure calls'],signup:['Create your account','Use any personal email address'],forgot:['Reset password','We will email you a reset link'],newpass:['Set a new password','Choose at least 8 characters'],sent:['Check your email','Open the link we sent to finish']};
+function renderAuth(){
+  const m=A.mode,[h,sub]=AUTH_TEXT[m],off=configured&&sb?'':'disabled';
+  $('app').classList.add('hide');$('bnav').classList.add('hide');$('auth').classList.remove('hide');
+  const field=(id,label,type,auto,val,icon)=>`<label class="af" for="${id}">${label}</label><div class="ain">${ic(icon,18)}<input id="${id}" type="${type}" autocomplete="${auto}" value="${esc(val||'')}" required>${type==='password'?'<button type="button" class="aeye" onclick="togglePw(this)">Show</button>':''}</div>`;
+  const email=field('em','Email','email','email',A.email,'mail');
+  const pass=field('pw',m==='newpass'?'New password':'Password','password',m==='signin'?'current-password':'new-password','','lock');
+  const fields={signin:email+pass,signup:field('un','Username','text','username',A.un,'user')+email+pass,forgot:email,newpass:pass,sent:''}[m];
+  const btn={signin:'Sign in',signup:'Create account',forgot:'Send reset link',newpass:'Save password',sent:'Resend email'}[m];
+  $('auth').innerHTML=`<div class="awrap">
+    <div class="abrand"><span class="ashield">${ic('shield',34)}</span><b>CallShield</b><span>Secure voice calls with safety tools</span><span class="credit">Credit by Danish</span></div>
+    <div class="acard">
+      <h1>${h}</h1><p class="asub">${sub}</p>
+      ${configured?'':'<div class="amsg">Setup needed: add your Supabase URL and publishable key in CFG.</div>'}
+      ${m==='signin'||m==='signup'?`<button type="button" class="agoogle" onclick="googleLogin()" ${off}><span class="ag">G</span>Continue with Google</button>
+      <div class="aor"><span>or use email</span></div>
+      <div class="seg"><button type="button" class="${m==='signin'?'on':''}" onclick="authMode('signin')">Sign in</button><button type="button" class="${m==='signup'?'on':''}" onclick="authMode('signup')">Create account</button></div>`:''}
+      <form onsubmit="authSubmit(event)">${fields}
+        ${m==='signin'?'<button type="button" class="alink right" onclick="authMode(\'forgot\')">Forgot password?</button>':''}
+        ${A.msg?`<div class="amsg ${A.ok?'ok':''}" role="alert">${esc(A.msg)}</div>`:''}
+        <button class="asubmit" ${off||(A.busy?'disabled':'')}>${A.busy?'Please wait...':btn}</button>
+      </form>
+      ${m==='forgot'||m==='sent'?'<button type="button" class="alink center-link" onclick="authMode(\'signin\')">Back to sign in</button>':''}
+      ${configured?'':'<button type="button" class="alink center-link" onclick="startLocal()">Preview the app without login</button>'}
+    </div>
+    <p class="afoot">Your password is handled by Supabase Auth. This app never stores it.</p>
+  </div>`;
+}
+function authMode(m){A.email=$('em')?.value||A.email;A.un=$('un')?.value||A.un;A.mode=m;A.msg='';A.ok=false;renderAuth()}
+function togglePw(b){const i=$('pw'),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show'}
+function authMsg(msg,ok){const pw=$('pw')?.value;A.msg=msg;A.ok=!!ok;A.busy=false;A.email=$('em')?.value||A.email;A.un=$('un')?.value||A.un;renderAuth();if(pw&&!ok&&$('pw'))$('pw').value=pw}
+async function googleLogin(){
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:backUrl(),queryParams:{prompt:'select_account'}}});
+  if(error)authMsg(error.message);
+}
+async function authSubmit(e){
+  e.preventDefault();
+  if(!sb||A.busy)return;
+  const m=A.mode,email=($('em')?.value||A.email).trim(),password=$('pw')?.value||'',u=($('un')?.value||'').trim().toLowerCase();
+  if(m==='signup'&&!/^[a-z0-9_]{3,20}$/.test(u))return authMsg('Username: 3-20 letters, numbers or _');
+  if((m==='signup'||m==='newpass')&&password.length<8)return authMsg('Password must be at least 8 characters');
+  A.email=email;A.un=u||A.un;A.busy=true;
+  const b=document.querySelector('.asubmit');b.disabled=true;b.textContent='Please wait...';
+  try{
+    if(m==='signin'){
+      const {data,error}=await sb.auth.signInWithPassword({email,password});
+      if(error)return authMsg(error.message);
+      A.busy=false;await afterLogin(data.user);
+    }else if(m==='signup'){
+      const {data,error}=await sb.auth.signUp({email,password,options:{data:{username:u},emailRedirectTo:backUrl()}});
+      if(error)return authMsg(error.message);
+      A.busy=false;
+      if(data.session)await afterLogin(data.user);
+      else{A.mode='sent';authMsg('If this email is new, a confirmation link is on its way. If you already have an account, sign in.',true)}
+    }else if(m==='forgot'){
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:backUrl()});
+      if(error)return authMsg(error.message);
+      authMsg('If this email has an account, a reset link is on its way.',true);
+    }else if(m==='newpass'){
+      const {data,error}=await sb.auth.updateUser({password});
+      if(error)return authMsg(error.message);
+      A.busy=false;history.replaceState(null,'',backUrl());await afterLogin(data.user);
+    }else{
+      const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:backUrl()}});
+      authMsg(error?error.message:'Email sent again. Check your inbox and spam folder.',!error);
+    }
+  }catch(err){authMsg('Network problem. Please try again.')}
+}
+function startLocal(){
+  S.user={id:'local'};S.code=String(Math.floor(Math.random()*1e6)).padStart(6,'0');S.name=S.prefs.name||'Guest';
+  showApp();askContacts();loadRecs().then(render);
+}
+function showApp(){$('auth').classList.add('hide');$('app').classList.remove('hide');$('bnav').classList.remove('hide');render()}
+
+async function afterLogin(user){
+  S.user=user;S.view='home';
+  if(S.prefs.owner&&S.prefs.owner!==user.id)S.prefs={...JSON.parse(DEFAULT_PREFS),theme:S.prefs.theme};
+  S.prefs.owner=user.id;S.consent=!!S.prefs.consent;
+  let username,error=null;
+  const old=await sb.from('profiles').select('username').eq('id',user.id).maybeSingle();
+  if(old.error)error=old.error;
+  if(old.data){
+    username=old.data.username;
+    await sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',user.id);
+  }else{
+    username=user.user_metadata?.username||'user'+user.id.replace(/-/g,'').slice(0,8);
+    const ins=await sb.from('profiles').insert({id:user.id,username,last_seen:new Date().toISOString()});
+    error=ins.error;
+  }
+  const rpc=await sb.rpc('ensure_call_code');
+  if(rpc.error)toast('Your number is not assigned yet. Run the setup SQL from Settings > Database.');
+  S.code=rpc.data||'';
+  if(error)toast('Could not save profile: '+error.message);
+  S.name=username;
+  await loadHistory();await DB.pullPrefs();savePrefs();await DB.pullContacts();await loadRecs();await joinChannel();
+  S.name=S.prefs.displayName||username;
+  showApp();askContacts();
+}
+async function logout(){
+  if(!sb){location.reload();return}
+  if(!confirm('Sign out of this account?'))return;
+  if(S.call)endCall('ended',true);
+  await DB.flush();clearTimeout(DB.t);await DB.pushPrefs();
+  if(ch)await ch.unsubscribe();
+  await sb.auth.signOut();
+  try{localStorage.removeItem('csp')}catch(_){}
+  location.reload();
+}
+
+/* ---------- REALTIME (signaling + presence) ---------- */
+async function joinChannel(){
+  await sb.realtime.setAuth();
+  ch=sb.channel(CHANNEL,{config:{private:true,broadcast:{self:false},presence:{key:S.user.id}}});
+  ch.on('broadcast',{event:'sig'},({payload})=>onSig(payload))
+    .on('presence',{event:'sync'},()=>{
+      const st=ch.presenceState();
+      const next=[...new Map(Object.values(st).flat().filter(p=>p.id!==S.user.id).map(p=>[p.id,p])).values()];
+      const sig=a=>a.map(p=>p.id+p.name).sort().join();
+      if(sig(next)===sig(S.online))return;
+      S.online=next;
+      if(['home','contacts','history'].includes(S.view))render();
+    })
+    .subscribe(async status=>{
+      if(status==='SUBSCRIBED'){S.netOk=true;await ch.track({id:S.user.id,name:S.name});render()}
+      if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){S.netOk=false;toast('Realtime not connected. Run the setup SQL.');render()}
+    });
+}
+function sendTo(to,type,data,callId){
+  ch?.send({type:'broadcast',event:'sig',payload:{to,from:S.user.id,fromName:S.name,type,callId,data}});
+}
+const isOnline=id=>S.online.some(p=>p.id===id);
+
+/* ---------- CALLING (WebRTC) ---------- */
+async function startCall(peerId,peerName){
+  if(!sb||!ch)return toast('Calls need a Supabase config and an internet connection');
+  if(S.call)return toast('End the current call first');
+  if(!isOnline(peerId))return toast('This user is offline right now');
+  const callId=crypto.randomUUID();
+  S.call={callId,peerId,peerName,dir:'out',status:'ringing',queue:[],t0:0,muted:false};
+  const c=S.call;render();
+  try{
+    const m=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(S.call!==c){m.getTracks().forEach(t=>t.stop());return}
+    c.local=m;
+  }catch(e){if(S.call===c){S.call=null;render();renderCall()}return toast('Microphone permission is required')}
+  sendTo(peerId,'invite',null,callId);
+  startTick();
+  setTimeout(()=>{
+    if(S.call&&S.call.callId===callId&&S.call.status==='ringing'){sendTo(peerId,'end',null,callId);endCall('no answer',false);toast('No answer')}
+  },30000);
+}
+async function prepare(){
+  const c=S.call;
+  if(!c.local){
+    const m=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(S.call!==c){m.getTracks().forEach(t=>t.stop());return false}
+    c.local=m;
+  }
+  c.pc=new RTCPeerConnection({iceServers:[{urls:CFG.stun},...CFG.turn]});
+  c.local.getTracks().forEach(t=>c.pc.addTrack(t,c.local));
+  guardSetup(c);
+  c.pc.onicecandidate=e=>{if(e.candidate)sendTo(c.peerId,'ice',e.candidate,c.callId)};
+  c.pc.ontrack=e=>{$('remoteAudio')?.remove();const a=document.createElement('audio');a.id='remoteAudio';a.autoplay=true;a.srcObject=e.streams[0];c.remote=e.streams[0];if(c.gs==='on')startBuffer(c);document.body.appendChild(a);setupAnalyser(e.streams[0])};
+  c.pc.onconnectionstatechange=()=>{
+    if(!S.call)return;
+    if(c.pc.connectionState==='connected'&&!c.t0){c.status='active';c.t0=Date.now();renderCall()}
+    if(c.pc.connectionState==='failed'){toast('Connection failed');endCall('failed',true)}
+  };
+  return true;
+}
+async function flush(c){for(const x of c.queue)await c.pc.addIceCandidate(x).catch(()=>{});c.queue=[]}
+async function onSig(p){
+  if(!S.user||p.to!==S.user.id)return;
+  if(p.type==='invite'){
+    if(S.prefs.blocked?.includes(p.from)){sendTo(p.from,'reject',null,p.callId);return}
+    if(S.call||S.prefs.dnd){sendTo(p.from,'busy',null,p.callId);log('Call declined: Do Not Disturb or busy');return}
+    S.call={callId:p.callId,peerId:p.from,peerName:p.fromName,dir:'in',status:'ringing',queue:[],t0:0,muted:false};
+    startTick();render();ringStart();return;
+  }
+  const c=S.call;
+  if(!c||c.callId!==p.callId)return;
+  try{
+    switch(p.type){
+      case 'accept':{c.status='connecting';if(!await prepare())break;const off=await c.pc.createOffer();await c.pc.setLocalDescription(off);sendTo(c.peerId,'offer',off,c.callId);renderCall();break}
+      case 'offer':{await c.pc.setRemoteDescription(p.data);await flush(c);const ans=await c.pc.createAnswer();await c.pc.setLocalDescription(ans);sendTo(c.peerId,'answer',ans,c.callId);break}
+      case 'answer':{await c.pc.setRemoteDescription(p.data);await flush(c);break}
+      case 'ice':{if(c.pc&&c.pc.remoteDescription)c.pc.addIceCandidate(p.data).catch(()=>{});else c.queue.push(p.data);break}
+      case 'reject':{toast('Call was rejected');endCall('rejected',false);break}
+      case 'busy':{toast('This user is busy');endCall('busy',false);break}
+      case 'end':{endCall(c.status==='active'?'ended':'missed',false);break}
+    }
+  }catch(e){toast('Call error: '+e.message);endCall('error',true)}
+}
+async function acceptCall(){
+  const c=S.call;if(!c)return;
+  ringStop();try{c.status='connecting';renderCall();if(!await prepare())return;sendTo(c.peerId,'accept',null,c.callId)}
+  catch(e){if(S.call===c){toast('Microphone permission is required');rejectCall()}}
+}
+function rejectCall(){if(!S.call)return;sendTo(S.call.peerId,'reject',null,S.call.callId);endCall('rejected',false)}
+function hangUp(){if(!S.call)return;endCall(S.call.status==='active'?'ended':'cancelled',true)}
+function toggleMute(){
+  const c=S.call;if(!c||!c.local)return;
+  c.muted=!c.muted;c.local.getAudioTracks().forEach(t=>t.enabled=!c.muted);renderCall();
+}
+function endCall(status,notify){
+  const c=S.call;if(!c)return;
+  if(notify)sendTo(c.peerId,'end',null,c.callId);
+  clearInterval(tick);tick=null;ringStop();guardStop(c);
+  try{c.pc?.close()}catch(_){}
+  c.local?.getTracks().forEach(t=>t.stop());
+  $('remoteAudio')?.remove();an=null;
+  const dur=c.t0?Math.round((Date.now()-c.t0)/1000):0;
+  const row={caller_id:c.dir==='out'?S.user.id:c.peerId,callee_id:c.dir==='out'?c.peerId:S.user.id,caller_name:c.dir==='out'?S.name:c.peerName,callee_name:c.dir==='out'?c.peerName:S.name,started_at:new Date(c.t0||Date.now()).toISOString(),duration_sec:dur,status,ended_at:new Date().toISOString()};
+  S.history.unshift(row);
+  if(c.dir==='out'&&sb){sb.from('call_history').insert(row).then(({error})=>{if(error)toast('Could not save call history')})}
+  S.call=null;
+  render();renderCall();
+}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{const c=S.call,el=document.querySelector('.cstat');if(c&&el&&c.status==='active'&&c.t0)el.textContent=fmt(Math.round((Date.now()-c.t0)/1000))},1000)}
+addEventListener('pagehide',()=>{if(S.call)sendTo(S.call.peerId,'end',null,S.call.callId)});
+function setupAnalyser(stream){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();an=actx.createAnalyser();an.fftSize=256;actx.createMediaStreamSource(stream).connect(an)}catch(_){}
+}
+function renderCall(){
+  const c=S.call,layer=$('callLayer');
+  if(!c){layer.innerHTML='';return}
+  const incoming=c.dir==='in'&&c.status==='ringing';
+  const txt={ringing:incoming?'Incoming call':'Calling...',connecting:'Connecting...',active:c.t0?fmt(Math.round((Date.now()-c.t0)/1000)):'Connecting...'}[c.status]||'';
+  const btns=incoming
+    ?`<div class="cbtn"><button class="circle call" onclick="acceptCall()" aria-label="Accept">${ic('phone',28)}</button><span>Accept</span></div><div class="cbtn"><button class="circle end" onclick="rejectCall()" aria-label="Reject">${ic('x',28)}</button><span>Reject</span></div>`
+    :`<div class="cbtn"><button class="circle ghost ${c.muted?'on':''}" onclick="toggleMute()" aria-label="Mute">${ic(c.muted?'mute':'mic',26)}</button><span>${c.muted?'Unmute':'Mute'}</span></div><div class="cbtn"><button class="circle ghost ${S.inKp?'on':''}" onclick="toggleKp()" aria-label="Keypad" ${c.status==='active'?'':'disabled'}>${ic('keypad',26)}</button><span>Keypad</span></div><div class="cbtn"><button class="circle end" onclick="hangUp()" aria-label="End">${ic('x',28)}</button><span>End</span></div>`;
+  const kp=(S.inKp&&c.status==='active')?`<div class="incall-kp">${keyPad(DTMF.map(d=>[d,'']),'sendDtmf')}</div>`:'';
+  layer.innerHTML=`<div class="callscr"><div class="cinfo"><div class="avatar ${incoming?'ring':''}">${initial(c.peerName)}</div><h2>${esc(c.peerName)}</h2><div class="cstat">${txt}</div></div>${guardPanel(c)}${kp}<canvas id="wave" class="wave2" style="${c.status==='active'?'':'opacity:.35'}"></canvas><div class="cbtns">${btns}</div></div>`;
+}
+
+/* ---------- HISTORY ---------- */
+async function loadHistory(){
+  if(!sb||!S.user)return;
+  const {data,error}=await sb.from('call_history').select('*').or(`caller_id.eq.${S.user.id},callee_id.eq.${S.user.id}`).order('started_at',{ascending:false}).limit(100);
+  if(!error&&data)S.history=data;
+}
+
+const isMissed=h=>h.callee_id===S.user.id&&['missed','cancelled','no answer'].includes(h.status);
+
+/* ---------- CONTACTS / SEARCH ---------- */
+async function searchUsers(){
+  if(!sb)return toast('Search needs a Supabase config');
+  S.q=$('q').value.trim();
+  if(!S.q)return toast('Enter a username');
+  const {data,error}=await sb.from('profiles').select('id,username').ilike('username','%'+S.q+'%').neq('id',S.user.id).limit(20);
+  if(error)return toast(error.message);
+  S.results=data||[];render();
+}
+
+/* ---------- RECORDING (own mic, consent) ---------- */
+const recDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('callshield',1);r.onupgradeneeded=()=>r.result.createObjectStore('recs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function recStore(mode,fn){try{const d=await recDB();return await new Promise((ok,no)=>{const t=d.transaction('recs',mode),q=fn(t.objectStore('recs'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=()=>no(t.error)})}catch(e){console.warn('Recording storage:',e);if(mode==='readwrite')toast('Recording could not be saved on this device')}}
+async function loadRecs(){const rows=await recStore('readonly',o=>o.getAll())||[];S.recs=rows.filter(r=>r.uid===S.user.id).sort((a,b)=>b.id-a.id).map(r=>({...r,url:URL.createObjectURL(r.blob)}))}
+async function toggleRec(){
+  if(S.recOn){mr.stop();return}
+  if(!S.consent)return toast('Enable consent in Settings first');
+  try{
+    stm=await navigator.mediaDevices.getUserMedia({audio:true});
+    mr=new MediaRecorder(stm,{audioBitsPerSecond:S.prefs.quality==='low'?32000:128000});chunks=[];
+    mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=()=>{
+      stm.getTracks().forEach(t=>t.stop());S.recOn=false;
+      if(!S.consent){toast('Recording discarded (consent withdrawn)');render();return}
+      const secs=Math.round((Date.now()-recStart)/1000);
+      const type=mr.mimeType||'audio/webm';
+      const rec={uid:S.user.id,id:Date.now(),at:Date.now(),date:new Date().toLocaleString('en-US'),dur:fmt(secs),ext:type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm',blob:new Blob(chunks,{type})};
+      recStore('readwrite',o=>o.put(rec));DB.saveRecording(secs);
+      S.recs.unshift({...rec,url:URL.createObjectURL(rec.blob)});
+      render();
+    };
+    recStart=Date.now();mr.start();S.recOn=true;render();
+  }catch(e){toast('Microphone access was denied')}
+}
+function delRec(id){if(!confirm('Delete this recording?'))return;S.recs=S.recs.filter(r=>r.id!==id);recStore('readwrite',o=>o.delete(id));render()}
+
+async function saveName(){
+  if(!sb){const u0=$('nm').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u0))return toast('Name 3-20 letters, numbers or _');S.name=u0;S.prefs.name=u0;savePrefs();toast('Name saved');render();return}
+  const u=$('nm').value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(u))return toast('Name 3-20 letters, numbers or _');
+  const {error}=await sb.from('profiles').update({username:u}).eq('id',S.user.id);
+  if(error)return toast(error.message);
+  S.name=u;$('nm').value=u;await ch?.track({id:S.user.id,name:S.name});toast('Name saved');render();
+}
+/* ---------- ICONS ---------- */
+const I={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+contacts:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/>',
+history:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+rec:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+mute:'<path d="M1 1l22 22"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 11.6 5.3M19 11a7 7 0 0 1-.6 2.9M12 18v3"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+more:'<circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>',
+paste:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+x:'<path d="M18 6L6 18M6 6l12 12"/>',
+doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+arrowIn:'<path d="M17 7L7 17M7 9v8h8"/>',
+arrowOut:'<path d="M7 17L17 7M9 7h8v8"/>',
+tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+keypad:'<circle cx="5" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="19" cy="5" r="1.7" fill="currentColor"/><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/><circle cx="5" cy="19" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/><circle cx="19" cy="19" r="1.7" fill="currentColor"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+backspace:'<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M18 9l-6 6M12 9l6 6"/>',
+wifi:'<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4V8z"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+back:'<path d="M15 18l-6-6 6-6"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
+function ic(n,s=20){return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`}
+const ROUTES=[['home','Home','home','#1A73E8'],['dial','Keypad','keypad','#16A34A'],['chat','Chats','chat','#1A73E8'],['contacts','Contacts','contacts','#7C3AED'],['tools','Tools','tool','#16A34A'],['history','Call History','history','#F59E0B'],['recs','Recordings','rec','#0EA5E9'],['set','Settings','settings','#6B7280']];
+
+/* ---------- PREFS & THEME ---------- */
+function loadPrefs(){try{Object.assign(S.prefs,JSON.parse(localStorage.getItem('csp')||'{}'))}catch(_){}S.consent=!!S.prefs.consent;applyTheme()}
+function savePrefs(){try{localStorage.setItem('csp',JSON.stringify(S.prefs))}catch(_){}if(typeof DB!=='undefined')DB.schedulePrefs()}
+function applyTheme(){const t=S.prefs.theme;document.body.classList.toggle('dark',t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))}
+function setPref(k,v){
+  S.prefs[k]=v;
+  if(k==='consent'){S.consent=v;log('Consent '+(v?'given':'withdrawn'));if(!v&&S.recOn&&mr)mr.stop()}
+  if(k==='theme')applyTheme();
+  savePrefs();render();
+}
+function quickTheme(){setPref('theme',document.body.classList.contains('dark')?'light':'dark')}
+function purgeOld(){const cut=Date.now()-S.prefs.retention*864e5;const old=r=>r.kind!=='safety'&&r.at&&r.at<cut;const n=S.recs.length;S.recs.filter(old).forEach(r=>recStore('readwrite',o=>o.delete(r.id)));S.recs=S.recs.filter(r=>!old(r));if(S.recs.length<n)toast((n-S.recs.length)+' old recording(s) deleted')}
+function clearRecs(){if(!S.recs.length)return;if(!confirm('Delete all recordings?'))return;S.recs.forEach(r=>URL.revokeObjectURL(r.url));S.recs.forEach(r=>recStore('readwrite',o=>o.delete(r.id)));S.recs=[];render()}
+function beep(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.45);setTimeout(()=>ctx.close(),700)}catch(_){}}
+let ringIv=null;
+function ringStart(){const r=()=>{if(S.prefs.ringtone)beep();if(S.prefs.vibrate)navigator.vibrate?.([400,200,400])};r();clearInterval(ringIv);ringIv=setInterval(r,1800)}
+function ringStop(){clearInterval(ringIv);ringIv=null}
+
+/* ---------- VIEW HELPERS ---------- */
+const avatarHtml=n=>`<div class="avatar">${initial(n)}</div>`;
+const AV_COLORS=['linear-gradient(135deg,#1A73E8,#7C3AED)','linear-gradient(135deg,#16A34A,#0EA5E9)','linear-gradient(135deg,#F59E0B,#DC2626)','linear-gradient(135deg,#7C3AED,#DB2777)','linear-gradient(135deg,#0EA5E9,#1A73E8)'];
+function ownAvatar(cls){
+  const p=S.prefs.avatar,bg=AV_COLORS[(S.prefs.avatarColor||0)%AV_COLORS.length];
+  return `<div class="avatar ${cls||''}" style="background:${bg}">${p?`<img src="${p}" alt="">`:initial(S.name)}</div>`;
+}
+function profileCard(){
+  return `<div class="section-title">My profile</div>
+  <div class="card">
+    <div class="prof-top">${ownAvatar('prof-av')}<div class="grow"><b>${esc(S.name||'Guest')}</b><div class="sm muted">Your number is created automatically when you sign in.</div></div></div>
+    <div class="set-row"><span>Your call number</span><span><b dir="ltr">${esc(S.code||'Not assigned')}</b> <button class="btn sm-btn" onclick="copyNumber()">Copy</button></span></div>
+    <label class="af">Display name</label>
+    <div class="save-form"><input id="dn" value="${esc(S.prefs.displayName||S.name||'')}" maxlength="30" placeholder="Your name"><button class="btn sm-btn" onclick="saveDisplayName()">Save</button></div>
+    <div class="db-actions">
+      <label class="btn sm-btn">Upload photo<input type="file" accept="image/*" class="hide" onchange="uploadAvatar(this)"></label>
+      <button class="btn sm-btn" onclick="randomLook()">Random look</button>
+      ${S.prefs.avatar?'<button class="btn end sm-btn" onclick="removePhoto()">Remove photo</button>':''}
+    </div>
+  </div>`;
+}
+function saveDisplayName(){
+  const v=($('dn')?.value||'').trim();
+  if(!v)return toast('Please enter a name');
+  setPref('displayName',v);S.name=v;render();toast('Name saved');
+}
+function uploadAvatar(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  if(!f.type.startsWith('image/'))return toast('Please choose an image file');
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=c.height=192;
+    const x=c.getContext('2d'),m=Math.min(img.width,img.height);
+    x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
+    URL.revokeObjectURL(url);
+    const d=c.toDataURL('image/jpeg',0.85);setPref('avatar',d);syncAvatar(d);toast('Photo saved');
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('Could not read this image')};
+  img.src=url;
+}
+function removePhoto(){setPref('avatar',null);syncAvatar(null);toast('Photo removed')}
+function randomLook(){
+  syncAvatar(null);S.prefs.avatar=null;S.prefs.avatarColor=Math.floor(Math.random()*AV_COLORS.length);
+  savePrefs();render();toast('New look set');
+}
+function copyNumber(){
+  if(!S.code)return toast('Number not assigned yet');
+  navigator.clipboard?.writeText(S.code).then(()=>toast('Number copied')).catch(()=>toast('Copy not supported'));
+}
+
+const emptyHtml=(i,m)=>`<div class="empty"><div class="empty-ic">${ic(i,26)}</div>${m}</div>`;
+const qa=(v,l,c,i)=>`<button class="qa-b" onclick="go('${v}')"><span class="qa-ic" style="background:${c}">${ic(i,22)}</span>${l}</button>`;
+const stat2=(n,l,c,i)=>`<div class="card stat"><div class="stat-ic" style="background:${c}22;color:${c}">${ic(i,18)}</div><b>${n}</b><span>${l}</span></div>`;
+const tog=(k,l,on)=>`<label class="set-row"><span>${l}</span><span class="switch"><input type="checkbox" ${on?'checked':''} onchange="setPref('${k}',this.checked)"><i></i></span></label>`;
+
+/* ---------- VIEWS ---------- */
+const V={
+tools(){return `
+  <div class="section-title">Audio</div>
+  <div class="card">
+    <div class="set-row"><div><b>Mic test</b><div class="sm muted">${mtCtx?'Speak to see the level':'Check your microphone input'}</div></div><button class="btn ${mtCtx?'end':''} sm-btn" onclick="micTest()">${mtCtx?'Stop':'Start'}</button></div>
+    <div class="meter"><i id="lvl" style="width:${mtCtx?(S.level||0):0}%"></i></div>
+  </div>
+  <div class="card">
+    <div class="set-row"><div><b>Ringtone test</b><div class="sm muted">Incoming call sound</div></div><button class="btn ghost sm-btn" onclick="beep()">Play</button></div>
+    <div class="set-row"><div><b>Recordings</b><div class="sm muted">Record and export audio</div></div><button class="btn ghost sm-btn" onclick="go('recs')">Open</button></div>
+  </div>
+  <div class="section-title">Account and data</div>
+  <div class="card">
+    <div class="set-row"><div><b>My ID</b><div class="sm muted" style="word-break:break-all">${esc(S.user?.id||'')}</div></div><button class="btn ghost sm-btn" onclick="copyId()">Copy</button></div>
+    <div class="set-row"><div><b>Export data</b><div class="sm muted">History, threats, logs and settings in a JSON file</div></div><button class="btn ghost sm-btn" onclick="exportData()">Export</button></div>
+    <div class="set-row"><div><b>Clear local history</b><div class="sm muted">This device only. Server data is not affected.</div></div><button class="btn end sm-btn" onclick="clearHist()">Clear</button></div>
+  </div>
+  <div class="section-title">Safety text check</div>
+  <div class="card">
+    <textarea id="st" rows="3" class="ta" oninput="S.tt=this.value" placeholder="Type or paste call text">${esc(S.tt||'')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn sm-btn" onclick="checkText()">Check</button></div>
+    ${S.tr?`<div class="res"><span class="pill ${S.tr.level}">${S.tr.level}</span> <span class="sm muted">Confidence ${Math.round(S.tr.conf*100)}% &middot; Emergency: ${S.tr.emergency?'Yes':'No'} &middot; Fraud: ${S.tr.fraud?'Yes':'No'}</span><p class="sm muted">AI results are indicators only. Review the context yourself.</p></div>`:''}
+  </div>
+  <div class="section-title">Status</div>
+  <div class="card">
+    <div class="set-row"><span>Internet</span><span class="chip ${navigator.onLine?'on':'off'}"><i></i>${navigator.onLine?'Online':'Offline'}</span></div>
+    <div class="set-row"><span>Realtime</span><span class="chip ${S.netOk?'on':'off'}"><i></i>${S.netOk?'Connected':'Not connected'}</span></div>
+    <div class="set-row"><span>Backend</span><span class="muted">${sb?'Supabase':'Not configured (calls off)'}</span></div>
+  </div>`},
+home(){return `
+  <div class="hero"><div><div class="muted">Welcome back</div><h2 style="color:#fff;margin:4px 0 10px">${esc(S.name)}</h2><span class="chip ${S.netOk?'on':'off'}"><i></i>${S.netOk?'Connected':'Connecting'}</span></div><div class="avatar big">${initial(S.name)}</div></div>
+  <div class="qa" style="margin-bottom:16px">${qa('contacts','Call someone','#16A34A','contacts')}${qa('history','History','#F59E0B','history')}${qa('recs','Record','#0EA5E9','rec')}${qa('tools','Tools','#16A34A','tool')}</div>
+  <div class="grid">${stat2(S.online.length+1,'Online','#1A73E8','contacts')}${stat2(S.history.length,'My calls','#16A34A','history')}${stat2(S.recs.length,'Recordings','#0EA5E9','rec')}${stat2(S.call?'Yes':'No','Active call','#7C3AED','phone')}</div>
+  <div class="card"><div class="sec-h"><h3>Online now</h3><span class="sm muted">${S.online.length} users</span></div>
+    ${S.online.map(p=>`<div class="row-item">${avatarHtml(p.name)}<div class="grow"><b>${esc(p.name)}</b><div class="sm muted"><span class="status-dot on"></span>Online</div></div><button class="icon-btn call-btn" aria-label="Call" onclick="startCall('${jsq(p.id)}','${jsq(p.name)}')">${ic('phone',18)}</button></div>`).join('')||emptyHtml('contacts','No other users are online')}
+  </div>`},
+contacts(){return `
+  <div class="card"><div class="search">${ic('search',18)}<input id="q" value="${esc(S.q)}" placeholder="Search by username" onkeydown="if(event.key==='Enter')searchUsers()"><button class="btn sm-btn" onclick="searchUsers()">Search</button></div></div>
+  <div class="card">${S.results.map(u=>{const on=isOnline(u.id);return `<div class="row-item">${avatarHtml(u.username)}<div class="grow"><b>${esc(u.username)}</b><div class="sm muted"><span class="status-dot ${on?'on':''}"></span>${on?'Online':'Offline'}</div></div><button class="icon-btn call-btn" aria-label="Call" ${on?'':'disabled'} onclick="startCall('${jsq(u.id)}','${jsq(u.username)}')">${ic('phone',18)}</button></div>`}).join('')||emptyHtml('search','Search for a user to get started')}</div>`},
+history(){
+  const rows=S.history.map(h=>{const me=h.caller_id===S.user.id;const peer=me?h.callee_name:h.caller_name;const bad=['missed','rejected','busy','no answer','cancelled','failed','error'].includes(h.status);
+    return `<div class="row-item"><span class="dir ${bad?'bad':''}">${ic(me?'arrowOut':'arrowIn',16)}</span><div class="grow"><b>${esc(peer||'Unknown')}</b><div class="sm muted">${new Date(h.started_at).toLocaleString('en-US')} &middot; ${esc(h.status)}</div></div><div class="sm muted">${fmt(h.duration_sec||0)}</div></div>`}).join('');
+  return `<div class="card">${rows||emptyHtml('history','No call history yet')}</div>`},
+recs(){purgeOld();return `
+  <div class="card rec-card"><div class="rec-main"><button class="rec-btn ${S.recOn?'on':''}" onclick="toggleRec()" aria-label="Record">${S.recOn?'<span class="sq"></span>':'<span class="dot-r"></span>'}</button><div><b>${S.recOn?'Recording...':'Ready to record'}</b><div class="sm muted">${S.consent?'Your microphone only':'Enable consent in Settings first'}</div></div></div></div>
+  <div class="card">${S.recs.map(r=>`<div class="rec-item"><div class="row-item" style="border:0;padding:0 0 8px"><span class="dir">${ic('rec',16)}</span><div class="grow"><b>${esc(r.date)}</b><div class="sm muted">${r.dur}${r.kind==='safety'?' &middot; '+esc(r.peer)+' &middot; '+esc(r.reason):''}</div>${r.note?`<div class="sm" dir="auto">${esc(r.note)}</div>`:''}</div><a class="icon-btn ghost" href="${r.url}" download="recording-${r.id}.${r.ext||'webm'}" aria-label="Export">${ic('download',18)}</a>${r.kind==='safety'?`<button class="icon-btn ghost" onclick="downloadStatement('${r.id}')" aria-label="Statement">${ic('doc',18)}</button>`:''}<button class="icon-btn end-btn" aria-label="Delete" onclick="delRec(${r.id})">${ic('trash',18)}</button></div><audio controls src="${r.url}" class="aud"></audio></div>`).join('')||emptyHtml('rec','No recordings yet')}</div>`},
+set(){
+  const themes=[['light','Light'],['dark','Dark'],['system','System']];
+  return `
+  <div class="section-title">Profile</div>
+  <div class="card"><div class="set-row"><span>Your number</span><b style="letter-spacing:3px">${esc(S.code||'')}</b></div></div>
+  <div class="card"><div class="search"><input id="nm" value="${esc(S.name)}" placeholder="Username"><button class="btn sm-btn" onclick="saveName()">Save</button></div></div>
+  <div class="section-title">Appearance</div>
+  <div class="card"><div class="seg">${themes.map(([k,l])=>`<button class="${S.prefs.theme===k?'on':''}" onclick="setPref('theme','${k}')">${l}</button>`).join('')}</div></div>
+  <div class="section-title">Calls</div>
+  <div class="card">${tog('ringtone','Ringtone on incoming calls',S.prefs.ringtone)}</div>
+  <div class="section-title">Recording and privacy</div>
+  <div class="card">
+    ${tog('consent','I consent to recording my own microphone. I will not record other people’s calls without their permission.',S.consent)}
+    <div class="set-row"><span>Recording quality</span><select class="sel" onchange="setPref('quality',this.value)"><option value="high" ${S.prefs.quality==='high'?'selected':''}>High (128 kbps)</option><option value="low" ${S.prefs.quality==='low'?'selected':''}>Low (32 kbps)</option></select></div>
+    <div class="set-row"><span>Auto delete after</span><select class="sel" onchange="setPref('retention',+this.value)">${[7,30,90].map(d=>`<option value="${d}" ${S.prefs.retention==d?'selected':''}>${d} days</option>`).join('')}</select></div>
+    <div class="set-row"><span>Delete all recordings</span><button class="btn end sm-btn" onclick="clearRecs()">Delete</button></div>
+  </div>
+  <div class="section-title">Account</div>
+  <div class="card"><div class="set-row"><div><b>Sign out</b><div class="sm muted">${esc(S.user?.email||'Local mode')}</div></div><button class="btn end sm-btn" onclick="logout()">Logout</button></div></div>
+  <div class="section-title">About</div>
+  <div class="card"><div class="set-row"><span>CallShield</span><span class="muted">Credit by Danish &middot; v6</span></div><div class="set-row"><span>Backend</span><span class="muted">${sb?'Supabase connected':'Not configured'}</span></div></div>`}
+};
+
+Object.assign(V,{
+dial(){return `
+  <div class="card">
+    <h3>Keypad</h3>
+    <p class="sm muted center">Your number: <b style="letter-spacing:3px">${esc(S.code||'')}</b></p>
+    <div class="dial-disp"><input id="dn" type="text" inputmode="tel" autocomplete="off" value="${esc(S.dial||'')}" placeholder="Enter a number" oninput="this.value=this.value.replace(/[^0-9]/g,'');S.dial=this.value"><button class="dial-del" aria-label="Delete" onclick="dialDel()">${ic('backspace',22)}</button></div>
+    <p class="sm muted center">Each key enters its digit, the same as a phone keypad.</p>
+    ${keyPad(KEYS,'dialPress')}
+    <div class="dial-call"><button class="circle call" aria-label="Call" onclick="dialCall()">${ic('phone',28)}</button></div>
+    ${/^\+?[0-9*#]+$/.test(S.dial||'')?`<div class="center" style="margin-top:14px"><a class="btn ghost" href="tel:${encodeURIComponent(S.dial)}">Open device phone app</a></div>`:''}
+  </div>`},
+home(){const missed=S.history.filter(isMissed).length;return `
+  <div class="hero"><div><div class="muted">Welcome back</div><h2 style="color:#fff;margin:4px 0 10px">${esc(S.name)}</h2><span class="chip ${S.netOk?'on':'off'}"><i></i>${S.netOk?'Connected':'Connecting'}</span></div><div class="avatar big">${initial(S.name)}</div></div>
+  <div class="qa" style="margin-bottom:16px">${qa('dial','Keypad','#16A34A','keypad')}${qa('contacts','Contacts','#7C3AED','contacts')}${qa('history','History','#F59E0B','history')}${qa('tools','Tools','#0EA5E9','tool')}</div>
+  <div class="grid">${stat2(S.online.length+1,'Online','#1A73E8','contacts')}${stat2(S.history.length,'Calls','#16A34A','history')}${stat2(missed,'Missed','#DC2626','block')}${stat2(S.prefs.dnd?'On':'Off','Do Not Disturb','#7C3AED','block')}</div>
+  <div class="card"><div class="sec-h"><h3>Online now</h3><span class="sm muted">${S.online.length} users</span></div>
+    ${S.online.map(p=>`<div class="row-item">${avatarHtml(p.name)}<div class="grow"><b>${esc(p.name)}</b><div class="sm muted"><span class="status-dot on"></span>Online</div></div><button class="icon-btn call-btn" aria-label="Call" onclick="startCall('${jsq(p.id)}','${jsq(p.name)}')">${ic('phone',18)}</button></div>`).join('')||emptyHtml('contacts','No other users are online')}
+  </div>`},
+contacts(){const favs=S.prefs.favs||[],blk=S.prefs.blocked||[];return `
+  <div class="card"><h3>Search users</h3>
+    <div class="search">${ic('search',18)}<input id="q" value="${esc(S.q)}" placeholder="Search by username" onkeydown="if(event.key==='Enter')searchUsers()"><button class="btn sm-btn" onclick="searchUsers()">Search</button></div>
+    <div style="margin-top:8px">${S.results.map(u=>userRow(u.id,u.username)).join('')||emptyHtml('search','Search for a user to get started')}</div></div>
+  <div class="section-title">Favorites</div>
+  <div class="card">${favs.map(f=>userRow(f.id,f.name)).join('')||emptyHtml('star','No favorites yet. Tap the star beside a user.')}</div>
+  ${blk.length?`<div class="section-title">Blocked</div><div class="card">${blk.map(id=>`<div class="row-item">${avatarHtml('?')}<div class="grow"><b>Blocked user</b><div class="sm muted">${esc(id)}</div></div><button class="btn ghost sm-btn" onclick="toggleBlock('${jsq(id)}','User')">Unblock</button></div>`).join('')}</div>`:''}`},
+history(){
+  const list=S.history.filter(h=>S.hf!=='missed'||isMissed(h));
+  const rows=list.map(h=>{const me=h.caller_id===S.user.id;const peerId=me?h.callee_id:h.caller_id;const peer=me?h.callee_name:h.caller_name;const bad=['missed','rejected','busy','no answer','cancelled','failed','error'].includes(h.status);const on=isOnline(peerId);
+    return `<div class="row-item"><span class="dir ${bad?'bad':''}">${ic(me?'arrowOut':'arrowIn',16)}</span><div class="grow"><b>${esc(peer||'Unknown')}</b><div class="sm muted">${new Date(h.started_at).toLocaleString('en-US')} &middot; ${esc(isMissed(h)?'missed':h.status)} &middot; ${fmt(h.duration_sec||0)}</div></div>${peerId&&!String(peerId).startsWith('local-')?`<button class="icon-btn call-btn" aria-label="Call back" ${on?'':'disabled'} onclick="startCall('${jsq(peerId)}','${jsq(peer)}')">${ic('phone',18)}</button>`:''}</div>`}).join('');
+  return `<div class="seg" style="margin-bottom:14px"><button class="${S.hf!=='missed'?'on':''}" onclick="setHf('all')">All calls</button><button class="${S.hf==='missed'?'on':''}" onclick="setHf('missed')">Missed</button></div><div class="card">${rows||emptyHtml('history',S.hf==='missed'?'No missed calls':'No call history yet')}</div>`},
+set(){
+  const themes=[['light','Light'],['dark','Dark'],['system','System']];
+  return `
+  <div class="section-title">Profile</div>
+  <div class="card"><div class="set-row"><span>Your number</span><b style="letter-spacing:3px">${esc(S.code||'')}</b></div></div>
+  <div class="card"><div class="search"><input id="nm" value="${esc(S.name)}" placeholder="Username"><button class="btn sm-btn" onclick="saveName()">Save</button></div></div>
+  <div class="section-title">Appearance</div>
+  <div class="card"><div class="seg">${themes.map(([k,l])=>`<button class="${S.prefs.theme===k?'on':''}" onclick="setPref('theme','${k}')">${l}</button>`).join('')}</div></div>
+  <div class="section-title">Calls</div>
+  <div class="card">
+    ${tog('ringtone','Ringtone on incoming calls',S.prefs.ringtone)}
+    ${tog('vibrate','Vibrate on incoming calls',S.prefs.vibrate)}
+    ${tog('dnd','Do Not Disturb (decline incoming calls)',S.prefs.dnd)}
+    <div class="set-row"><span>Blocked users</span><span class="muted">${(S.prefs.blocked||[]).length}</span></div>
+  </div>
+  <div class="section-title">Recording and privacy</div>
+  <div class="card">
+    ${tog('consent','I consent to recording my own microphone. I will not record others\u2019 calls without their permission.',S.consent)}
+    <div class="set-row"><span>Recording quality</span><select class="sel" onchange="setPref('quality',this.value)"><option value="high" ${S.prefs.quality==='high'?'selected':''}>High (128 kbps)</option><option value="low" ${S.prefs.quality==='low'?'selected':''}>Low (32 kbps)</option></select></div>
+    <div class="set-row"><span>Auto delete after</span><select class="sel" onchange="setPref('retention',+this.value)">${[7,30,90].map(d=>`<option value="${d}" ${S.prefs.retention==d?'selected':''}>${d} days</option>`).join('')}</select></div>
+    <div class="set-row"><span>Delete all recordings</span><button class="btn end sm-btn" onclick="clearRecs()">Delete</button></div>
+  </div>
+  <div class="section-title">Account</div>
+  <div class="card"><div class="set-row"><div><b>Sign out</b><div class="sm muted">${esc(S.user?.email||'Local mode')}</div></div><button class="btn end sm-btn" onclick="logout()">Logout</button></div></div>
+  <div class="section-title">About</div>
+  <div class="card"><div class="set-row"><span>CallShield</span><span class="muted">Credit by Danish &middot; v10</span></div><div class="set-row"><span>Backend</span><span class="muted">${sb?'Supabase connected':'Not configured'}</span></div></div>`}
+});
+
+function systemRows(){
+  let ls='Available';try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(_){ls='Blocked'}
+  return [
+    ['Connection',!sb?'Local mode (no backend)':(S.netOk?'Online, realtime connected':'Connecting')],
+    ['Internet',navigator.onLine?'Online':'Offline'],
+    ['Backend',sb?'Supabase':'Not configured'],
+    ['Your number',S.code||'Not assigned'],
+    ['Calls (WebRTC)',window.RTCPeerConnection?'Supported':'Not supported'],
+    ['Microphone',navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?'Supported':'Not supported'],
+    ['Recording',window.MediaRecorder?'Supported':'Not supported'],
+    ['Vibration',navigator.vibrate?'Supported':'Not supported'],
+    ['Local storage',ls],
+    ['Time zone',Intl.DateTimeFormat().resolvedOptions().timeZone||'Unknown'],
+    ['Session recordings',String(S.recs.length)],
+    ['Version','CallShield AI 12.0']
+  ];
+}
+function resetPrefs(){if(!confirm('Reset all app settings on this device?'))return;try{localStorage.removeItem('csp')}catch(_){}location.reload()}
+Object.assign(V,{
+set(){
+  const themes=[['light','Light'],['dark','Dark'],['system','System']];
+  const sys=systemRows().map(([k,v])=>`<div class="set-row"><span>${k}</span><span class="muted">${esc(v)}</span></div>`).join('');
+  return `
+  <div class="section-title">Profile</div>
+  <div class="card"><div class="search"><input id="nm" value="${esc(S.name)}" placeholder="Username"><button class="btn sm-btn" onclick="saveName()">Save</button></div>
+    <div class="set-row" style="margin-top:6px"><span>Your number</span><b style="letter-spacing:3px">${esc(S.code||'')}</b></div></div>
+  <div class="section-title">Appearance</div>
+  <div class="card"><div class="seg">${themes.map(([k,l])=>`<button class="${S.prefs.theme===k?'on':''}" onclick="setPref('theme','${k}')">${l}</button>`).join('')}</div></div>
+  <div class="section-title">System</div>
+  <div class="card">${sys}</div>
+  <div class="section-title">Calls</div>
+  <div class="card">
+    ${tog('ringtone','Ringtone on incoming calls',S.prefs.ringtone)}
+    ${tog('vibrate','Vibrate on incoming calls',S.prefs.vibrate)}
+    ${tog('dnd','Do Not Disturb (decline incoming calls)',S.prefs.dnd)}
+    <div class="set-row"><span>Blocked users</span><span class="muted">${(S.prefs.blocked||[]).length}</span></div>
+  </div>
+  <div class="section-title">Recording and privacy</div>
+  <div class="card">
+    ${tog('consent','I consent to recording my own microphone. I will not record others\u2019 calls without their permission.',S.consent)}
+    <div class="set-row"><span>Recording quality</span><select class="sel" onchange="setPref('quality',this.value)"><option value="high" ${S.prefs.quality==='high'?'selected':''}>High (128 kbps)</option><option value="low" ${S.prefs.quality==='low'?'selected':''}>Low (32 kbps)</option></select></div>
+    <div class="set-row"><span>Auto delete after</span><select class="sel" onchange="setPref('retention',+this.value)">${[7,30,90].map(d=>`<option value="${d}" ${S.prefs.retention==d?'selected':''}>${d} days</option>`).join('')}</select></div>
+    <div class="set-row"><span>Delete all recordings</span><button class="btn end sm-btn" onclick="clearRecs()">Delete</button></div>
+  </div>
+  ${dbPanelHtml()}
+  <div class="section-title">Maintenance</div>
+  <div class="card"><div class="set-row"><div><b>Reset app settings</b><div class="sm muted">Restores default preferences on this device</div></div><button class="btn ghost sm-btn" onclick="resetPrefs()">Reset</button></div></div>
+  <div class="section-title">Account</div>
+  <div class="card"><div class="set-row"><div><b>Sign out</b><div class="sm muted">${esc(S.user?.email||'Local mode')}</div></div><button class="btn end sm-btn" onclick="logout()">Logout</button></div></div>`}
+});
+function drawerHtml(){
+  const groups=[['Main',['home','dial','chat','contacts']],['Calls',['history','recs']],['Workspace',['tools','set']]];
+  return groups.map(([g,keys])=>`<div class="mgroup">${g}</div>`+keys.map(k=>{
+    const r=ROUTES.find(x=>x[0]===k);
+    return `<button class="mitem ${S.view===k?'on':''}" onclick="go('${k}')"><span class="mtile" style="--c:${r[3]}">${ic(r[2],18)}</span><span class="mlabel">${r[1]}</span></button>`;
+  }).join('')).join('');
+}
+function mheadHtml(){
+  const online=!!sb&&S.netOk;
+  const state=!sb?'Local mode':online?'Online':'Connecting';
+  return `<div class="mprof">${ownAvatar("lg")}
+    <div class="mname"><b>${esc(S.name||'Guest')}</b><span class="sm">${S.code?'Number '+esc(S.code):'No number yet'}</span></div></div>
+    <div class="mstate"><span class="chip ${online?'on':'off'}"><i></i>${state}</span></div>`;
+}
+function render(){
+  if(!S.user)return;
+  $('nav').innerHTML=drawerHtml();
+  $('mhead').innerHTML=mheadHtml();
+  $('bnav').innerHTML=BOTTOM.map(k=>{const r=ROUTES.find(x=>x[0]===k);const lbl={history:'History',recs:'Recordings',dial:'Keypad',set:'Settings'}[k]||r[1];return `<button class="${S.view===k?'on':''}" onclick="go('${k}')"><span class="bi">${ic(r[2],20)}</span>${lbl}</button>`}).join('');
+  $('title').textContent=ROUTES.find(r=>r[0]===S.view)[1];
+  let html;
+  try{html=V[S.view]()}catch(err){html=`<div class="card notice">This section could not load: ${esc(err.message)}</div>`}
+  const view=$('view'),changed=S.lastView!==S.view;S.lastView=S.view;
+  const keep=changed?[]:[...view.querySelectorAll('input[id]:not(#dn),textarea[id]')].map(e=>[e.id,e.value,e===document.activeElement]);
+  view.innerHTML=html;
+  keep.forEach(([id,v,f])=>{const e=$(id);if(e){e.value=v;if(f)e.focus()}});
+  if(changed){view.classList.remove('enter');void view.offsetWidth;view.classList.add('enter')}
+  renderCall();
+}
+
+let mtCtx=null,mtStream=null,mtLoop=null,mtAn=null;
+async function micTest(){
+  if(mtCtx)return stopMic();
+  try{
+    mtStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mtCtx=new (window.AudioContext||window.webkitAudioContext)();
+    mtAn=mtCtx.createAnalyser();mtAn.fftSize=256;
+    mtCtx.createMediaStreamSource(mtStream).connect(mtAn);
+    mtLoop=setInterval(()=>{const b=new Uint8Array(mtAn.fftSize);mtAn.getByteTimeDomainData(b);let m=0;for(const v of b)m=Math.max(m,Math.abs(v-128));S.level=Math.min(100,Math.round(m/128*140));const el=$('lvl');if(el)el.style.width=S.level+'%'},80);
+    render();
+  }catch(e){toast('Microphone permission was denied')}
+}
+function stopMic(){clearInterval(mtLoop);mtLoop=null;mtStream?.getTracks().forEach(t=>t.stop());mtStream=null;mtCtx?.close();mtCtx=null;mtAn=null;S.level=0;render()}
+function copyId(){const id=S.code||'';if(navigator.clipboard)navigator.clipboard.writeText(id).then(()=>toast('Number copied')).catch(()=>toast(id));else toast(id)}
+function exportData(){const data={exportedAt:new Date().toISOString(),name:S.name,prefs:S.prefs,history:S.history,threats:S.threats,logs:S.logs};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='callshield-data.json';a.click();log('Data exported')}
+function clearHist(){if(!confirm('Clear the history and threat list on this device?'))return;S.history=[];S.threats=[];log('Local history cleared');render()}
+function checkText(){
+  const t=(S.tt||'').trim();
+  if(!t)return toast('Enter some text first');
+  S.tr=classify(t);
+  if(rank(S.tr.level)>=3){S.threats.unshift({time:new Date().toLocaleString('en-US'),level:S.tr.level,text:t});DB.saveThreat(S.tr.level,t,S.tr.conf)}
+  log('Text check: '+S.tr.level);render();
+}
+const KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+const DTMF=['1','2','3','4','5','6','7','8','9','*','0','#'];
+const BOTTOM=['home','dial','chat','contacts','set'];
+function keyPad(list,fn){return `<div class="keys">${list.map(([d,l])=>`<button class="key" onclick="${fn}('${d}')"><b>${d}</b><small>${l}</small></button>`).join('')}</div>`}
+function dialPress(k){S.dial=(S.dial||'')+k;const el=$('dn');if(el)el.value=S.dial;syncDial()}
+function dialDel(){S.dial=(S.dial||'').slice(0,-1);const el=$('dn');if(el)el.value=S.dial;syncDial()}
+function syncDial(){const b=$('addc');if(b)b.disabled=!/^\d{6}$/.test(S.dial||'')}
+async function dialCall(){ return callByCode(S.dial,null); }
+async function callByCode(num,name){
+  num=String(num||'').trim();
+  if(!num)return toast('Enter a number to call');
+  if(!sb||!ch)return toast('Calls need a Supabase config and an internet connection');
+  if(num===S.code)return toast('That is your own number');
+  const {data,error}=await sb.from('profiles').select('id,username').eq('call_code',num).maybeSingle();
+  if(error)return toast(error.message);
+  if(!data)return toast('No user has this number');
+  startCall(data.id,name||data.username);
+}
+function sendDtmf(d){
+  const snd=S.call?.pc?.getSenders().find(x=>x.track&&x.track.kind==='audio');
+  if(snd&&snd.dtmf)snd.dtmf.insertDTMF(d,160,60);else toast('Keypad tones are not available on this call yet');
+}
+function toggleKp(){S.inKp=!S.inKp;renderCall()}
+function setHf(v){S.hf=v;render()}
+function toggleFav(id,name){const f=S.prefs.favs||[];const i=f.findIndex(x=>x.id===id);if(i>=0)f.splice(i,1);else f.push({id,name});S.prefs.favs=f;savePrefs();render()}
+function toggleBlock(id,name){const b=S.prefs.blocked||[];const i=b.indexOf(id);if(i>=0){b.splice(i,1);toast(name+' unblocked')}else{b.push(id);toast(name+' blocked')}S.prefs.blocked=b;savePrefs();render()}
+const userRow=(id,name)=>{const on=isOnline(id),fav=(S.prefs.favs||[]).some(f=>f.id===id),blk=(S.prefs.blocked||[]).includes(id);
+  return `<div class="row-item">${avatarHtml(name)}<div class="grow"><b>${esc(name)}</b><div class="sm muted"><span class="status-dot ${on?'on':''}"></span>${blk?'Blocked':on?'Online':'Offline'}</div></div>
+  <button class="icon-btn ghost" aria-label="Favorite" style="${fav?'color:#F59E0B':''}" onclick="toggleFav('${jsq(id)}','${jsq(name)}')">${ic('star',18)}</button>
+  <button class="icon-btn ghost" aria-label="Block" onclick="toggleBlock('${jsq(id)}','${jsq(name)}')">${ic('block',18)}</button>
+  <button class="icon-btn call-btn" aria-label="Call" ${on&&!blk?'':'disabled'} onclick="startCall('${jsq(id)}','${jsq(name)}')">${ic('phone',18)}</button></div>`};
+function wave(){
+  const c=$('wave');if(!c||!S.call)return;
+  c.width=c.clientWidth;c.height=70;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  const bw=c.width/48;
+  let buf=null;
+  if(an){buf=new Uint8Array(an.fftSize);an.getByteTimeDomainData(buf)}
+  for(let i=0;i<48;i++){
+    const v=buf?Math.abs(buf[Math.floor(i*buf.length/48)]-128)/128:0;
+    const h=Math.max(4,v*66+(buf?4:0));
+    x.fillStyle='#FFFFFF';x.fillRect(i*bw+2,(70-h)/2,bw-4,h);
+  }
+}
+setInterval(wave,60);
+
+
+/* ---------- v13: working dialer, saved contacts, tools ---------- */
+async function addSaved(code,name){
+  code=String(code||'').replace(/\D/g,'');
+  name=String(name||'').trim();
+  if(!/^\d{6}$/.test(code))return toast('Enter a 6-digit number');
+  if(!name)return toast('Enter a name for this contact');
+  if(code===S.code)return toast('That is your own number');
+  const list=S.prefs.saved||[];
+  if(list.some(c=>c.code===code))return toast('This number is already saved');
+  let id=null;
+  if(sb){
+    const {data,error}=await sb.from('profiles').select('id,username').eq('call_code',code).maybeSingle();
+    if(error)return toast(error.message);
+    if(!data)return toast('No CallShield user has this number');
+    id=data.id;
+  }
+  list.push({name,code,id});S.prefs.saved=list;savePrefs();DB.pushContact({name,code,id});
+  ['cn2','cp2'].forEach(i=>{if($(i))$(i).value=''});S.dialSave=false;log('Contact saved: '+name);toast('Contact saved');render();
+}
+function delSaved(code){S.prefs.saved=(S.prefs.saved||[]).filter(c=>c.code!==code);savePrefs();DB.removeContact(code);log('Contact removed');render()}
+function addFromForm(){addSaved($('cp2').value,$('cn2').value)}
+function saveDialed(){addSaved(S.dial,$('dn2')?.value||'')}
+function toggleDialSave(){S.dialSave=!S.dialSave;render();setTimeout(()=>$('dn2')?.focus(),0)}
+function dialClear(){S.dial='';S.dialSave=false;render()}
+function vibTest(){if(navigator.vibrate){navigator.vibrate([200,100,200]);toast('Vibration sent')}else toast('Vibration is not supported on this device')}
+async function netCheck(){
+  if(!sb){S.netRes='Local mode. No backend is configured.';return render()}
+  const t0=performance.now();
+  try{await fetch(CFG.url+'/rest/v1/',{method:'HEAD',mode:'no-cors',cache:'no-store'});S.netRes='Backend reachable in '+Math.round(performance.now()-t0)+' ms'}
+  catch(e){S.netRes='Could not reach the backend. Check your internet connection.'}
+  render();
+}
+function toggleSafe(){S.safeOpen=!S.safeOpen;render()}
+function toolCard(title,desc,color,icon,action,extra){
+  return `<div class="tool"><div class="tool-h"><span class="tool-ic" style="background:${color}1F;color:${color}">${ic(icon,22)}</span><div class="grow"><b>${title}</b><div class="sm muted">${desc}</div></div>${action}</div>${extra||''}</div>`;
+}
+function savedRow(c){
+  return `<div class="row-item">${avatarHtml(c.name)}<div class="grow"><b>${esc(c.name)}</b><div class="sm muted mono">${esc(c.code)}${c.id?'':' &middot; not on CallShield'}</div></div><button class="icon-btn call-btn" aria-label="Call" onclick="callByCode('${jsq(c.code)}','${jsq(c.name)}')">${ic('phone',18)}</button><button class="icon-btn end-btn" aria-label="Delete" onclick="delSaved('${jsq(c.code)}')">${ic('trash',18)}</button></div>`;
+}
+Object.assign(V,{
+dial(){
+  const num=S.dial||'';
+  return `
+  <div class="card dialer">
+    <div class="dial-head"><span class="sm muted">Your number</span><b class="mono">${esc(S.code||'------')}</b></div>
+    <div class="dial-disp"><input id="dn" type="text" inputmode="numeric" autocomplete="off" value="${esc(num)}" placeholder="Enter a number" oninput="this.value=this.value.replace(/[^0-9*#+]/g,'');S.dial=this.value;syncDial()"><button class="dial-del" aria-label="Delete" onclick="dialDel()">${ic('backspace',22)}</button></div>
+    ${keyPad(KEYS,'dialPress')}
+    <div class="dial-actions">
+      <button class="pill-btn ghost" id="addc" onclick="toggleDialSave()" ${/^\d{6}$/.test(num)?'':'disabled'}>${ic('plus',16)} Add contact</button>
+      <button class="circle call" aria-label="Call" onclick="dialCall()">${ic('phone',28)}</button>
+      <button class="pill-btn ghost" onclick="dialClear()">Clear</button>
+    </div>
+    ${S.dialSave?`<div class="save-form"><input id="dn2" placeholder="Contact name"><button class="btn sm-btn" onclick="saveDialed()">Save</button></div>`:''}
+    ${/^[0-9*#+]+$/.test(num)&&num.length>0&&!/^\d{6}$/.test(num)?`<div class="center" style="margin-top:14px"><a class="btn ghost sm-btn" href="tel:${encodeURIComponent(num)}">Open device phone app</a></div>`:''}
+  </div>
+  <p class="sm muted center">Type a 6-digit CallShield number, then press call. Press Enter on a physical keyboard to call.</p>`},
+contacts(){
+  const saved=S.prefs.saved||[],favs=S.prefs.favs||[],blk=S.prefs.blocked||[];
+  return `
+  <div class="card"><h3>Add contact</h3>
+    <div class="form-grid"><input id="cn2" placeholder="Name"><input id="cp2" inputmode="numeric" maxlength="6" placeholder="6-digit number"><button class="btn" onclick="addFromForm()">Save contact</button></div>
+  </div>
+  <div class="section-title">Saved contacts</div>
+  <div class="card">${saved.map(savedRow).join('')||emptyHtml('contacts','No saved contacts yet')}</div>
+  <div class="card"><h3>Search users</h3>
+    <div class="search">${ic('search',18)}<input id="q" value="${esc(S.q)}" placeholder="Search by username" onkeydown="if(event.key==='Enter')searchUsers()"><button class="btn sm-btn" onclick="searchUsers()">Search</button></div>
+    <div style="margin-top:8px">${S.results.map(u=>userRow(u.id,u.username)).join('')||emptyHtml('search','Search for a user to get started')}</div></div>
+  <div class="section-title">Favorites</div>
+  <div class="card">${favs.map(f=>userRow(f.id,f.name)).join('')||emptyHtml('star','No favorites yet. Tap the star beside a user.')}</div>
+  ${blk.length?`<div class="section-title">Blocked</div><div class="card">${blk.map(id=>`<div class="row-item">${avatarHtml('?')}<div class="grow"><b>Blocked user</b><div class="sm muted">${esc(id)}</div></div><button class="btn ghost sm-btn" onclick="toggleBlock('${jsq(id)}','User')">Unblock</button></div>`).join('')}</div>`:''}`},
+tools(){
+  const safe=S.safeOpen?`<div class="res"><textarea rows="3" class="ta" oninput="S.tt=this.value" placeholder="Type or paste call text">${esc(S.tt||'')}</textarea>
+      <div class="row" style="margin-top:10px"><button class="btn sm-btn" onclick="checkText()">Check text</button></div>
+      ${S.tr?`<div style="margin-top:12px"><span class="pill ${S.tr.level}">${S.tr.level}</span> <span class="sm muted">Confidence ${Math.round(S.tr.conf*100)}% &middot; Emergency: ${S.tr.emergency?'Yes':'No'} &middot; Fraud: ${S.tr.fraud?'Yes':'No'}</span><p class="sm muted">AI results are indicators only. Review the context yourself.</p></div>`:''}</div>`:'';
+  return `
+  <div class="tool-grid">
+    ${toolCard('Microphone test','Check the input level of your microphone','#16A34A','mic',
+      `<button class="btn ${mtCtx?'end':''} sm-btn" onclick="micTest()">${mtCtx?'Stop':'Start'}</button>`,
+      mtCtx?`<div class="meter"><i id="lvl" style="width:${S.level||0}%"></i></div>`:'')}
+    ${toolCard('Ringtone test','Play the incoming call sound','#7C3AED','phone',
+      `<button class="btn ghost sm-btn" onclick="beep()">Play</button>`)}
+    ${toolCard('Vibration test','Vibrate the device (Android)','#F59E0B','bell',
+      `<button class="btn ghost sm-btn" onclick="vibTest()">Test</button>`)}
+    ${toolCard('Copy my number','Share your 6-digit number with others','#0EA5E9','copy',
+      `<button class="btn ghost sm-btn" onclick="copyId()">Copy</button>`)}
+    ${toolCard('Network check','Measure the connection to the backend','#1A73E8','wifi',
+      `<button class="btn ghost sm-btn" onclick="netCheck()">Check</button>`,
+      S.netRes?`<div class="res sm">${esc(S.netRes)}</div>`:'')}
+    ${toolCard('Safety text check','Look for threat and fraud indicators in text','#DC2626','shield',
+      `<button class="btn ghost sm-btn" onclick="toggleSafe()">${S.safeOpen?'Close':'Open'}</button>`,safe)}
+    ${toolCard('Export data','Download history, threats and settings as JSON','#0EA5E9','download',
+      `<button class="btn ghost sm-btn" onclick="exportData()">Export</button>`)}
+    ${toolCard('Clear history','Remove call history from this device only','#6B7280','trash',
+      `<button class="btn end sm-btn" onclick="clearHist()">Clear</button>`)}
+  </div>`}
+});
+document.addEventListener('keydown',e=>{
+  if(S.view!=='dial'||!S.user)return;
+  const t=e.target.tagName;
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  if(/^[0-9*#]$/.test(e.key)){e.preventDefault();dialPress(e.key)}
+  else if(e.key==='Backspace'){e.preventDefault();dialDel()}
+  else if(e.key==='Enter'){e.preventDefault();dialCall()}
+});
+
+/* ---------- core helpers ---------- */
+const LV=['Safe','Low','Medium','High','Critical'];
+const rank=l=>LV.indexOf(l);
+const K={
+  critical:[/kill you|maar (dunga|doon|dalunga)|jaan se maar|khatam kar (dunga|doonga|dungi)|zinda nahi|bomb|goli maar|\bqatl\b|\bqatal\b|qatl kar/i,/قتل|جان سے مار|گولی مار|بم دھماکہ|مار (دوں|ڈالوں|دونگا|ڈالونگا)|قتل کر/],
+  high:[/blackmail|video (viral|leak)|photos? (viral|leak)|pay (karo|kar|or)|paisay do|paise do|paisa do|hazar do|lakh do|police nahi|dhamki|tumhara (ghar|family)|tumhari family|tumhare ghar|ghar aa (jaunga|jaungi)|dekh lunga|dekh lungi|uthwa (lunga|loonga|dunga)|\bwarna\b/i,/بلیک میل|پیسے دو|پیسہ دو|ویڈیو وائرل|تصویریں وائرل|دھمکی|گھر آ جاؤں گا|دیکھ لوں گا|اٹھوا لوں گا|ورنہ/],
+  severe:[/\b(teri|tere|tumhari|tumhare)\s+(maa|maan|ma|behen|behn|bahen|bhen|bhn)\b|\b(madar|mader|maa|ma|bhen|behen|bahen|bhn)\s*chod|bhen\s*chod|behen\s*chod|bhenchod|behenchod|madarchod|maderchod|bhosd|chutiy|\bchut\b|gaand|\bgand\b|\blund\b|randi|\braand\b/i,/تیری ماں|تیری بہن|تیرے ماں|ماں چود|بہن چود|مادر چود|بھن چود|چود(?!ھ)|گانڈ|لنڈ|رنڈی|بھوسڑ/],
+  mild:[/kutt(a|e|i|iya)\b|kamin(a|e|i)\b|bhadw(a|e)\b|harami|haramzad/i,/کتا|کتے|کتیا|کمینہ|کمینے|کمینی|بھڑوا|بھڑوے|حرامی|حرامزادہ/],
+  medium:[/harass|bewaqoof|idiot|chup|besharam|stupid|hate you|pareshan/i],
+  fraud:[/\botp\b|bank account|lottery|prize|arrest warrant|kyc update/i],
+  emergency:[/help me|bachao|emergency|madad|ambulance|call police|police bulao/i]
+};
+function classify(t){
+  const hit=arr=>arr.filter(r=>r.test(t));
+  const crit=hit(K.critical),high=hit(K.high),sev=hit(K.severe),mild=hit(K.mild),med=hit(K.medium),fraud=hit(K.fraud),em=hit(K.emergency);
+  let level='Safe',conf=.9;
+  if(crit.length){level='Critical';conf=.92}
+  else if(high.length){level='High';conf=.55+.15*Math.min(high.length,3)}
+  else if(sev.length){level='High';conf=.8}
+  else if(med.length>=2){level='Medium';conf=.6}
+  else if(med.length||fraud.length||mild.length){level='Low';conf=.45}
+  if(fraud.length&&rank(level)<2)level='Medium';
+  return {level,conf:Math.min(conf,.97),emergency:em.length>0,fraud:fraud.length>0,
+    threat:crit.length>0||high.length>0,severe:sev.length>0};
+}
+function log(m){S.logs.unshift({t:new Date().toTimeString().slice(0,8),m});if(S.logs.length>200)S.logs.pop();if(typeof DB!=='undefined')DB.queueLog(m)}
+const today=()=>new Date().toISOString().slice(0,10);
+const nowT=()=>new Date().toTimeString().slice(0,5);
+const DB_SQL=`-- CallShield AI: database setup
+-- Safe to run more than once. Paste the whole script into Supabase > SQL Editor and press Run.
+
+create extension if not exists pgcrypto;
+
+-- 1. Tables
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users(id) on delete cascade,
+  username    text unique not null,
+  call_code   text unique,
+  created_at  timestamptz not null default now(),
+  last_seen   timestamptz
+);
+alter table public.profiles add column if not exists call_code text unique;
+alter table public.profiles add column if not exists last_seen timestamptz;
+
+create table if not exists public.call_history (
+  id           uuid primary key default gen_random_uuid(),
+  caller_id    uuid references auth.users(id) on delete set null,
+  callee_id    uuid references auth.users(id) on delete set null,
+  caller_name  text,
+  callee_name  text,
+  started_at   timestamptz not null default now(),
+  ended_at     timestamptz,
+  duration_sec int not null default 0,
+  status       text not null default 'ended'
+);
+alter table public.call_history add column if not exists ended_at timestamptz;
+
+create table if not exists public.contacts (
+  id            uuid primary key default gen_random_uuid(),
+  owner_id      uuid not null references auth.users(id) on delete cascade,
+  contact_code  text not null,
+  contact_id    uuid references auth.users(id) on delete set null,
+  name          text not null,
+  favorite      boolean not null default false,
+  blocked       boolean not null default false,
+  created_at    timestamptz not null default now(),
+  unique (owner_id, contact_code)
+);
+
+create table if not exists public.user_settings (
+  user_id     uuid primary key references auth.users(id) on delete cascade,
+  prefs       jsonb not null default '{}'::jsonb,
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.threat_events (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  level       text not null check (level in ('Safe','Low','Medium','High','Critical')),
+  text        text,
+  confidence  numeric(4,3),
+  created_at  timestamptz not null default now()
+);
+
+create table if not exists public.recordings (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  duration_sec  int not null default 0,
+  storage_path  text,
+  created_at    timestamptz not null default now()
+);
+
+create table if not exists public.activity_logs (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  event       text not null,
+  detail      text,
+  created_at  timestamptz not null default now()
+);
+
+-- Data API access (new Supabase projects need explicit grants)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.profiles, public.call_history, public.contacts, public.user_settings,
+  public.threat_events, public.recordings, public.activity_logs
+  to authenticated;
+
+alter table public.profiles drop constraint if exists profiles_username_format;
+alter table public.profiles add constraint profiles_username_format check (username ~ '^[a-z0-9_]{3,20}$') not valid;
+alter table public.profiles drop constraint if exists profiles_code_format;
+alter table public.profiles add constraint profiles_code_format check (call_code ~ '^[0-9]{6}$') not valid;
+
+-- 2. Indexes
+create index if not exists call_history_caller_idx on public.call_history (caller_id, started_at desc);
+create index if not exists call_history_callee_idx on public.call_history (callee_id, started_at desc);
+create index if not exists contacts_owner_idx      on public.contacts (owner_id);
+create index if not exists threat_events_user_idx  on public.threat_events (user_id, created_at desc);
+create index if not exists recordings_user_idx     on public.recordings (user_id, created_at desc);
+create index if not exists activity_logs_user_idx  on public.activity_logs (user_id, created_at desc);
+
+-- 3. Functions
+-- Gives the signed-in user a unique 6-digit number (the app calls this).
+create or replace function public.ensure_call_code()
+returns text language plpgsql security definer set search_path = public as $$
+declare v_code text; v_try int := 0;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  select call_code into v_code from public.profiles where id = auth.uid();
+  if v_code is not null then return v_code; end if;
+  loop
+    v_try := v_try + 1;
+    v_code := lpad(floor(random() * 1000000)::int::text, 6, '0');
+    exit when not exists (select 1 from public.profiles where call_code = v_code);
+    if v_try > 50 then raise exception 'could not allocate a number'; end if;
+  end loop;
+  update public.profiles set call_code = v_code where id = auth.uid();
+  return v_code;
+end $$;
+grant execute on function public.ensure_call_code() to authenticated;
+
+-- Removes the signed-in user's cloud data (the account itself stays).
+create or replace function public.delete_my_data()
+returns void language plpgsql security invoker set search_path = public as $$
+begin
+  delete from public.contacts      where owner_id = auth.uid();
+  delete from public.threat_events where user_id  = auth.uid();
+  delete from public.recordings    where user_id  = auth.uid();
+  delete from public.activity_logs where user_id  = auth.uid();
+  delete from public.user_settings where user_id  = auth.uid();
+end $$;
+grant execute on function public.delete_my_data() to authenticated;
+
+-- Creates a profile automatically when an account is created.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare base text; uname text;
+begin
+  base := lower(coalesce(new.raw_user_meta_data->>'username', new.raw_user_meta_data->>'full_name', ''));
+  base := left(regexp_replace(base, '[^a-z0-9_]', '', 'g'), 14);
+  if length(base) < 3 then base := 'user'; end if;
+  uname := base;
+  if base = 'user' or exists (select 1 from public.profiles where username = uname) then
+    uname := base || '_' || substr(replace(new.id::text, '-', ''), 1, 5);
+  end if;
+  insert into public.profiles (id, username) values (new.id, uname) on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 4. Row Level Security: each user can only touch their own rows
+alter table public.profiles       enable row level security;
+alter table public.call_history   enable row level security;
+alter table public.contacts       enable row level security;
+alter table public.user_settings  enable row level security;
+alter table public.threat_events  enable row level security;
+alter table public.recordings     enable row level security;
+alter table public.activity_logs  enable row level security;
+
+drop policy if exists "profiles_read" on public.profiles;
+create policy "profiles_read" on public.profiles for select to authenticated using (true);
+drop policy if exists "profiles_own_write" on public.profiles;
+create policy "profiles_own_write" on public.profiles for all to authenticated
+  using (auth.uid() = id) with check (auth.uid() = id);
+
+drop policy if exists "calls_read" on public.call_history;
+create policy "calls_read" on public.call_history for select to authenticated
+  using (auth.uid() in (caller_id, callee_id));
+drop policy if exists "calls_insert" on public.call_history;
+create policy "calls_insert" on public.call_history for insert to authenticated
+  with check (auth.uid() = caller_id);
+drop policy if exists "calls_update" on public.call_history;
+create policy "calls_update" on public.call_history for update to authenticated
+  using (auth.uid() = caller_id) with check (auth.uid() = caller_id);
+drop policy if exists "calls_delete" on public.call_history;
+create policy "calls_delete" on public.call_history for delete to authenticated
+  using (auth.uid() = caller_id);
+
+drop policy if exists "contacts_owner" on public.contacts;
+create policy "contacts_owner" on public.contacts for all to authenticated
+  using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+
+drop policy if exists "settings_owner" on public.user_settings;
+create policy "settings_owner" on public.user_settings for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "threats_owner" on public.threat_events;
+create policy "threats_owner" on public.threat_events for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "recordings_owner" on public.recordings;
+create policy "recordings_owner" on public.recordings for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "logs_owner" on public.activity_logs;
+create policy "logs_owner" on public.activity_logs for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- 5. Realtime: only signed-in app users can use the call channel
+drop policy if exists "callshield_receive" on realtime.messages;
+create policy "callshield_receive" on realtime.messages for select to authenticated
+  using ((select realtime.topic()) = 'ai-call-signal' and extension in ('broadcast','presence'));
+drop policy if exists "callshield_send" on realtime.messages;
+create policy "callshield_send" on realtime.messages for insert to authenticated
+  with check ((select realtime.topic()) = 'ai-call-signal' and extension in ('broadcast','presence'));
+`;
+
+const DB={
+  t:null,
+  ready(){return !!sb&&!!S.user&&!String(S.user.id).startsWith('local-')},
+  schedulePrefs(){clearTimeout(this.t);this.t=setTimeout(()=>this.pushPrefs(),800)},
+  async pushPrefs(){
+    if(!this.ready())return;
+    const {error}=await sb.from('user_settings').upsert({user_id:S.user.id,prefs:S.prefs,updated_at:new Date().toISOString()});
+    if(error){console.warn('Settings sync failed:',error.message);if(!DB.warned){DB.warned=1;toast('Cloud save failed: '+error.message)}}
+  },
+  async pullPrefs(){
+    if(!this.ready())return;
+    const {data,error}=await sb.from('user_settings').select('prefs').eq('user_id',S.user.id).maybeSingle();
+    if(error||!data||!data.prefs)return;
+    S.prefs=Object.assign({},S.prefs,data.prefs);S.consent=!!S.prefs.consent;applyTheme();savePrefs();
+  },
+  async pullContacts(){
+    if(!this.ready())return;
+    const {data,error}=await sb.from('contacts').select('name,contact_code,contact_id').eq('owner_id',S.user.id);
+    if(error)return console.warn('Contacts sync failed:',error.message);
+    if(data&&data.length){S.prefs.saved=data.map(r=>({name:r.name,code:r.contact_code,id:r.contact_id}));savePrefs()}
+  },
+  async pushContact(c){
+    if(!this.ready())return;
+    const {error}=await sb.from('contacts').upsert({owner_id:S.user.id,contact_code:c.code,contact_id:c.id||null,name:c.name},{onConflict:'owner_id,contact_code'});
+    if(error)console.warn('Contact sync failed:',error.message);
+  },
+  async removeContact(code){
+    if(!this.ready())return;
+    await sb.from('contacts').delete().eq('owner_id',S.user.id).eq('contact_code',code);
+  },
+  async saveThreat(level,text,conf){
+    if(!this.ready())return;
+    await sb.from('threat_events').insert({user_id:S.user.id,level,text:String(text).slice(0,500),confidence:conf});
+  },
+  async saveRecording(secs){
+    if(!this.ready())return;
+    await sb.from('recordings').insert({user_id:S.user.id,duration_sec:secs});
+  },
+  q:[],
+  queueLog(m){
+    if(!this.ready())return;
+    this.q.push({user_id:S.user.id,event:'app',detail:String(m).slice(0,300)});
+    if(this.q.length>=20)this.flush();
+  },
+  async flush(){
+    if(!this.ready()||!this.q.length)return;
+    const rows=this.q.splice(0);
+    const {error}=await sb.from('activity_logs').insert(rows);
+    if(error)console.warn('Activity log not saved:',error.message);
+  },
+  async counts(){
+    const tables=['profiles','call_history','contacts','user_settings','threat_events','recordings','activity_logs'];
+    const out={};
+    for(const t of tables){const {count,error}=await sb.from(t).select('*',{count:'exact',head:true});out[t]=error?'error: '+error.message:(count??0)}
+    return out;
+  },
+  async test(){const {error}=await sb.from('profiles').select('id').limit(1);return error?error.message:'Connected'}
+};
+async function dbTest(){if(!sb)return toast('No backend is configured');toast(await DB.test())}
+async function dbSyncNow(){
+  if(!DB.ready())return toast('Sign in to the cloud first');
+  await DB.pushPrefs();await DB.pullContacts();toast('Sync complete');render();
+}
+async function dbRefresh(){
+  const el=$('dbcounts');if(!el)return;
+  if(!DB.ready()){el.innerHTML='<div class="sm muted">Local mode has no cloud account. Counts appear once the backend is connected.</div>';return}
+  el.innerHTML='<div class="sm muted">Loading counts...</div>';
+  const c=await DB.counts();
+  el.innerHTML=Object.entries(c).map(([k,v])=>`<div class="set-row"><span class="mono sm">${k}</span><b>${esc(v)}</b></div>`).join('');
+}
+function copySql(){
+  if(navigator.clipboard)navigator.clipboard.writeText(DB_SQL).then(()=>toast('Setup SQL copied')).catch(()=>toast('Copy failed. Select the SQL manually.'));
+  else toast('Clipboard is not available here');
+}
+async function dbDeleteCloud(){
+  if(!DB.ready())return toast('No cloud data in local mode');
+  if(!confirm('Delete your cloud contacts, settings, threat records, logs and recording records? Your account stays. This cannot be undone.'))return;
+  const {error}=await sb.rpc('delete_my_data');
+  toast(error?error.message:'Cloud data deleted');dbRefresh();
+}
+function dbPanelHtml(){
+  return `
+  <div class="section-title">Database</div>
+  <div class="card">
+    <div class="set-row"><span>Backend</span><span class="muted">${sb?'Supabase connected':'Not configured'}</span></div>
+    <div class="set-row"><span>Account</span><span class="muted">${DB.ready()?'Cloud account':'Local only'}</span></div>
+    <div class="set-row"><span>Setup</span><span class="muted">Run the setup SQL once in Supabase</span></div>
+    <div class="db-actions">
+      <button class="btn ghost sm-btn" onclick="dbTest()">Test connection</button>
+      <button class="btn ghost sm-btn" onclick="dbSyncNow()">Sync now</button>
+      <button class="btn ghost sm-btn" onclick="dbRefresh()">Table counts</button>
+      <button class="btn ghost sm-btn" onclick="copySql()">Copy setup SQL</button>
+      <button class="btn end sm-btn" onclick="dbDeleteCloud()">Delete cloud data</button>
+    </div>
+    <div id="dbcounts" style="margin-top:10px"></div>
+    <details class="sqlbox"><summary>View setup SQL</summary><pre>${esc(DB_SQL)}</pre></details>
+  </div>`;
+}
+/* ---------- v15: phone contacts + Safety Guard (consent-based) ---------- */
+const GW={
+  abuse:['gali','harami','haramzada','haramzadi','kamina','kameena','kamine','kutta','kutte','kutti','kanjar','kanjri','ullu ka patha','bhosdi','chutiya','madarchod','behenchod','bhenchod','idiot','stupid','bastard','bitch','asshole','fuck','fuck you','fucking',
+    'حرامی','حرامزادہ','حرام زادہ','حرامزادی','کمینہ','کمینے','کمینی','کتے','کتیا','کنجر','الو کا پٹھا','چوتیا','بے غیرت','بیغیرت','گالی'],
+  threat:['جان سے مار','مار دوں گا','مار ڈالوں گا','گولی مار','بلیک میل','دھمکی','ویڈیو وائرل','تصویریں وائرل','پیسے دو','اٹھا لوں گا','dhamki','uthwa lunga','uthwa loonga'],
+  help:['meri madad','madad karo','madad karein','help karo','help me','mujhe bachao','bohat pareshan','bahut pareshan','majboor hoon','please help','i need help','need your help',
+    'مدد کرو','مدد کریں','میری مدد','مدد چاہیے','مجھے بچاؤ','بہت پریشان','مجبور ہوں','مشکل میں ہوں']
+};
+const tokens=t=>' '+String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim()+' ';
+const has=(tk,list)=>list.some(w=>w.trim()&&tk.includes(tokens(w)));
+function safetyCheck(t){
+  const r=classify(t),tk=tokens(t),custom=String(S.prefs.words||'').split(/[,،\n]/);
+  const customHit=has(tk,custom);
+  const threat=r.threat||has(tk,GW.threat);
+  const help=has(tk,GW.help)||r.emergency;
+  let reason='';
+  if(threat)reason='Threat';
+  else if(r.severe)reason='Severe abuse';
+  else if(customHit)reason='Flagged word';
+  else if(help)reason='Help request';
+  else if(rank(r.level)>=2)reason='Suspicious';
+  let level=r.level;
+  const minLevel=(threat||r.severe)?'High':customHit||help?'Medium':level;
+  if(rank(minLevel)>rank(level))level=minLevel;
+  return {...r,level,reason,threat,help,abuse:r.severe||customHit};
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const gsend=(c,m)=>{try{if(c.dc&&c.dc.readyState==='open')c.dc.send(JSON.stringify(m))}catch(_){}};
+
+function guardSetup(c){
+  // Direct encrypted peer-to-peer channel: spoken text never goes through the shared signal channel
+  c.dc=c.pc.createDataChannel('guard',{negotiated:true,id:0});
+  c.segs=[];
+  c.dc.onopen=()=>{if(S.prefs.guard){c.asked=true;c.gs='waiting';gsend(c,{t:'guard'});renderCall()}};
+  c.dc.onmessage=e=>{
+    if(S.call!==c)return;
+    let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.t==='guard'){c.peerGuard=true;c.share='ask'}
+    else if(m.t==='consent'&&c.asked){
+      if(m.ok){c.gs='on';startBuffer(c)}
+      else{c.gs='refused';stopBuffer(c);toast('The other person did not allow recording');if(S.prefs.guardStrict){hangUp();return}}
+    }
+    else if(m.t==='said'&&c.gs==='on'){
+      const text=String(m.text||'').slice(0,300),r=safetyCheck(text);
+      (c.lines=c.lines||[]).push(text);if(c.lines.length>40)c.lines.shift();
+      if(r.reason){DB.saveThreat(r.level,text,r.conf);S.threats.unshift({time:new Date().toLocaleString('en-US'),level:r.level,text});triggerRec(c,r.reason,text)}
+    }
+    else if(m.t==='evh'){(c.inb=c.inb||{})[m.id]={meta:m.meta,n:m.n,parts:new Array(m.n)}}
+    else if(m.t==='evc'){const x=c.inb&&c.inb[m.id];if(x)x.parts[m.i]=m.d}
+    else if(m.t==='evend'){const x=c.inb&&c.inb[m.id];if(x){delete c.inb[m.id];receiveEvidence(x)}}
+    else if(m.t==='nostt'&&c.gs==='on'){c.nostt=true}
+    else if(m.t==='rec'){c.beingRec=true}
+    renderCall();
+  };
+}
+
+/* Rolling buffer: two overlapping recorders, so the sentence that triggered is included. Kept in memory only. */
+function newSeg(c){
+  const s={chunks:[],keep:false,t0:Date.now()};
+  s.mr=new MediaRecorder(c.remote,{audioBitsPerSecond:S.prefs.quality==='low'?32000:128000});
+  s.mr.ondataavailable=e=>{if(e.data.size)s.chunks.push(e.data)};
+  s.mr.onstop=()=>{if(s.keep)saveSafety(s);s.chunks=[]};
+  s.mr.start(1000);return s;
+}
+function startBuffer(c){
+  if(!c.remote||!window.MediaRecorder){c.gs='unsupported';return}
+  if(c.kept||c.rot)return;
+  try{
+    c.segs=[newSeg(c)];
+    c.rot=setInterval(()=>{c.segs.push(newSeg(c));while(c.segs.length>2){const o=c.segs.shift();if(o.mr.state!=='inactive')o.mr.stop()}},10000);
+  }catch(_){c.gs='unsupported'}
+}
+function triggerRec(c,reason,text){
+  if(c.gs!=='on')return;
+  if(c.kept){c.kept.reasons.add(reason);return}
+  const s=c.segs.shift();if(!s)return;
+  clearInterval(c.rot);c.rot=null;
+  c.segs.forEach(x=>x.mr.state!=='inactive'&&x.mr.stop());c.segs=[];
+  s.keep=true;s.reasons=new Set([reason]);s.first=text;s.peer=c.peerName;s.call=c;c.kept=s;s.lines=(c.lines||[]).slice(-12);
+  gsend(c,{t:'rec'});toast('Recording started: '+reason);
+  setTimeout(()=>{if(c.kept===s){if(s.mr.state!=='inactive')s.mr.stop();c.kept=null;if(c.gs==='on')startBuffer(c)}},25000);
+}
+function manualRec(){const c=S.call;if(c){triggerRec(c,'started manually','');renderCall()}}
+function stopBuffer(c){
+  clearInterval(c.rot);c.rot=null;
+  (c.segs||[]).forEach(x=>x.mr.state!=='inactive'&&x.mr.stop());c.segs=[];
+  if(c.kept&&c.kept.mr.state!=='inactive')c.kept.mr.stop();
+}
+function saveSafety(s){
+  const secs=Math.round((Date.now()-s.t0)/1000),type=s.mr.mimeType||'audio/webm';
+  const rec={uid:S.user.id,id:Date.now(),at:Date.now(),kind:'safety',peer:s.peer,reason:[...s.reasons].join(', '),note:(s.call.lines||[]).slice(-8).join(' | '),
+    date:new Date().toLocaleString('en-US'),dur:fmt(secs),ext:type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm',blob:new Blob(s.chunks,{type}),
+    meta:{me:S.name,trigger:s.first||'',lines:s.lines||[],reasons:[...s.reasons]}};
+  recStore('readwrite',o=>o.put(rec));DB.saveRecording(secs);
+  S.recs.unshift({...rec,url:URL.createObjectURL(rec.blob)});
+  if(s.call)sendEvidence(s.call,rec);
+  toast('Safety recording saved');render();
+}
+function sendEvidence(c,rec){
+  if(!c||!c.dc||c.dc.readyState!=='open')return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const b64=String(fr.result).split(',')[1]||'',CH=12000,n=Math.ceil(b64.length/CH),id=String(rec.id);
+    const meta={date:rec.date,dur:rec.dur,reason:rec.reason,peer:S.name||'Other party',note:rec.note||'',ext:rec.ext,lines:rec.meta?.lines||[],trigger:rec.meta?.trigger||''};
+    gsend(c,{t:'evh',id,meta,n});
+    for(let i=0;i<n;i++)gsend(c,{t:'evc',id,i,d:b64.slice(i*CH,(i+1)*CH)});
+    gsend(c,{t:'evend',id});
+  };
+  fr.readAsDataURL(rec.blob);
+}
+async function receiveEvidence(x){
+  const type=x.meta.ext==='m4a'?'audio/mp4':x.meta.ext==='ogg'?'audio/ogg':'audio/webm';
+  const blob=await (await fetch('data:'+type+';base64,'+x.parts.join(''))).blob();
+  const rec={uid:S.user.id,id:Date.now(),at:Date.now(),kind:'safety',peer:x.meta.peer,reason:x.meta.reason,note:x.meta.note,
+    date:new Date().toLocaleString('en-US'),dur:x.meta.dur,ext:x.meta.ext,blob,received:true,meta:{me:'(received from other party)',trigger:x.meta.trigger,lines:x.meta.lines}};
+  recStore('readwrite',o=>o.put(rec));
+  S.recs.unshift({...rec,url:URL.createObjectURL(rec.blob)});
+  toast('Evidence copy received from '+x.meta.peer);render();
+}
+function statementHtml(r){
+  const m=r.meta||{};
+  const lines=(m.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')||'<li>No transcript was captured.</li>';
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Incident Statement</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:40px;color:#111;line-height:1.55;background:#fff}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#555;font-size:13px;margin-bottom:22px;border-bottom:3px solid #1A73E8;padding-bottom:10px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+td{border:1px solid #bbb;padding:9px 10px;vertical-align:top;font-size:14px}
+td:first-child{width:34%;background:#F3F6FD;font-weight:700}
+.box{border:1px solid #bbb;border-radius:6px;padding:12px 16px;margin:16px 0;background:#fafafa}
+.box h2{font-size:15px;margin:0 0 6px}
+.decl{font-size:14px;margin-top:20px}
+.sig{margin-top:46px;display:flex;gap:30px;font-size:14px}
+.sig div{flex:1;border-top:1px solid #111;padding-top:6px}
+.foot{margin-top:40px;font-size:11px;color:#777;border-top:1px solid #ddd;padding-top:10px}
+@media print{body{padding:20px}}
+.abrand .credit{margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.4px;opacity:.95;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35)}
+</style></head><body>
+<h1>Incident Statement and Recording Record</h1>
+<div class="sub">Generated by CallShield AI &middot; Credit by Danish</div>
+<table>
+<tr><td>Recorded on</td><td>${esc(r.date)}</td></tr>
+<tr><td>Duration</td><td>${esc(r.dur)}</td></tr>
+<tr><td>Reason detected</td><td>${esc(r.reason)}</td></tr>
+<tr><td>Other party (name in app)</td><td>${esc(r.peer)}</td></tr>
+<tr><td>Recorded on this account</td><td>${esc(r.received?'No (copy received from the other party)':(m.me||''))}</td></tr>
+<tr><td>Trigger words or phrase</td><td>${esc(m.trigger||'Not recorded')}</td></tr>
+<tr><td>Audio file name</td><td>${esc('recording-'+r.id+'.'+(r.ext||'webm'))}</td></tr>
+</table>
+<div class="box"><h2>Automatic transcript (may contain errors)</h2><ul>${lines}</ul></div>
+<p class="decl">I confirm that the audio file named above was saved from a call made through CallShield AI, that the call participants had agreed to the recording before it started, and that this statement describes the recording accurately to the best of my knowledge. Keep the audio file together with this statement.</p>
+<div class="sig"><div>Name</div><div>Signature</div><div>Date</div></div>
+<div class="foot">This statement is generated automatically from the app. It is not a legal opinion. Share it with the police or a lawyer as needed.</div>
+</body></html>`;
+}
+function downloadStatement(id){
+  const r=S.recs.find(x=>String(x.id)===String(id));if(!r)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([statementHtml(r)],{type:'text/html'}));
+  a.download='statement-'+r.id+'.html';a.click();
+  toast('Statement downloaded');
+}
+/* The person who agreed: their own device turns their speech into text */
+function shareAnswer(ok){
+  const c=S.call;if(!c)return;
+  c.share=ok?'yes':'no';gsend(c,{t:'consent',ok});
+  if(ok)startListening(c);else{stopListening(c);c.beingRec=false}
+  renderCall();
+}
+function startListening(c){
+  if(!SR){gsend(c,{t:'nostt'});return}
+  const r=new SR();c.sr=r;r.lang=S.prefs.lang||'ur-PK';r.continuous=true;r.interimResults=false;
+  r.onresult=e=>{if(c.muted||c.share!=='yes')return;for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)gsend(c,{t:'said',text:e.results[i][0].transcript})};
+  r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported','network'].includes(e.error)){c.srDead=true;gsend(c,{t:'nostt'})}};
+  r.onend=()=>{if(S.call===c&&c.share==='yes'&&!c.srDead)setTimeout(()=>{if(S.call===c&&c.share==='yes')try{r.start()}catch(_){}},400)};
+  try{r.start()}catch(_){gsend(c,{t:'nostt'})}
+}
+function stopListening(c){try{c.sr?.abort()}catch(_){}c.sr=null}
+function guardStop(c){stopListening(c);stopBuffer(c)}
+
+function guardPanel(c){
+  if(c.status!=='active')return '';
+  let h='';
+  if(c.share==='ask')h+=`<div class="gbox" ><b>${esc(c.peerName)} has Safety Guard turned on</b><p>If you allow it, your speech will be converted to text (using the browser service), and your voice will be recorded if a threat, abuse or a request for help is detected.</p><div class="row"><button class="btn sm-btn" onclick="shareAnswer(true)">Allow</button><button class="btn end sm-btn" onclick="shareAnswer(false)">Deny</button></div></div>`;
+  if(c.share==='yes')h+=`<div class="gbox" >${c.beingRec?'🔴 Your voice is being recorded':'You have allowed recording'} <button class="btn sm-btn" onclick="shareAnswer(false)">Revoke permission</button></div>`;
+  if(c.gs){
+    const msg={waiting:'Safety Guard: waiting for permission',refused:'Permission not given, recording is off',unsupported:'Recording is not supported in this browser',on:c.kept?'🔴 Recording in progress':c.nostt?'Automatic detection unavailable, press the button to record':'🛡️ Safety Guard is listening'}[c.gs];
+    h+=`<div class="gbox" >${msg}${c.gs==='on'&&!c.kept?' <button class="btn end sm-btn" onclick="manualRec()">Record now</button>':''}</div>`;
+  }
+  return h;
+}
+
+/* ---- Phone contacts ---- */
+const cleanTel=t=>{let n=String(t||'').replace(/[^\d+]/g,'');if(n.startsWith('00'))n='+'+n.slice(2);if(/^03\d{9}$/.test(n))n='+92'+n.slice(1);return n};
+function addPhones(items){
+  const list=S.prefs.phone||[],seen=new Set(list.map(c=>c.tel));let added=0;
+  for(const it of items){const tel=cleanTel(it.tel);if(tel.length<3||seen.has(tel)||list.length>=3000)continue;seen.add(tel);list.push({name:String(it.name||tel).slice(0,80),tel});added++}
+  list.sort((a,b)=>a.name.localeCompare(b.name));S.prefs.phone=list;savePrefs();closeM();render();toast(added+' contacts added');
+}
+async function pickContacts(){
+  if(!navigator.contacts?.select)return toast('This browser cannot pick contacts directly, choose a VCF file');
+  try{const r=await navigator.contacts.select(['name','tel'],{multiple:true});addPhones(r.flatMap(c=>(c.tel||[]).map(tel=>({name:c.name?.[0],tel}))))}catch(_){toast('No contacts were picked')}
+}
+function parseVcf(text){
+  const lines=text.replace(/=\r?\n/g,'').replace(/\r?\n[ \t]/g,'').split(/\r?\n/),out=[];let name='',tels=[];
+  for(const l of lines){
+    const i=l.indexOf(':');if(i<0)continue;
+    const key=l.slice(0,i).toUpperCase(),base=key.split(';')[0].replace(/^ITEM\d+\./,'');let val=l.slice(i+1).trim();
+    if(base==='BEGIN'){name='';tels=[]}
+    else if(base==='FN'){if(key.includes('QUOTED-PRINTABLE')){try{val=decodeURIComponent(val.replace(/%/g,'%25').replace(/=([0-9A-F]{2})/gi,'%$1'))}catch(_){}}name=val.replace(/\\([,;])/g,'$1')}
+    else if(base==='TEL')tels.push(val.replace(/^tel:/i,''));
+    else if(base==='END')tels.forEach(tel=>out.push({name,tel}));
+  }
+  return out;
+}
+async function importVcf(input){const f=input.files[0];if(!f)return;const items=parseVcf(await f.text());if(!items.length)return toast('No phone numbers found in this file');addPhones(items)}
+const importButtons=()=>`<div class="db-actions">${navigator.contacts?.select?'<button class="btn sm-btn" onclick="pickContacts()">Import from phone</button>':''}<label class="btn sm-btn">Choose VCF file<input type="file" accept=".vcf,text/vcard,text/x-vcard" class="hide" onchange="importVcf(this)"></label></div>`;
+function phoneRows(){
+  const q=(S.pq||'').toLowerCase(),all=(S.prefs.phone||[]).filter(c=>(c.name+' '+c.tel).toLowerCase().includes(q));
+  return all.slice(0,100).map(c=>`<div class="row-item">${avatarHtml(c.name)}<div class="grow"><b>${esc(c.name)}</b><div class="sm muted" dir="ltr">${esc(c.tel)}</div></div><a class="icon-btn call-btn" aria-label="Call with SIM" href="tel:${esc(c.tel)}">${ic('phone',18)}</a></div>`).join('')+(all.length>100?`<p class="sm muted center">${all.length-100} more. Use search.</p>`:'')||emptyHtml('contacts','No phone contacts');
+}
+function clearPhones(){if(!confirm('Remove all phone contacts?'))return;S.prefs.phone=[];savePrefs();render()}
+function askContacts(){
+  if((S.prefs.phone||[]).length)return;
+  const key='cs_asked_contacts_'+(S.user?.id||'local');
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(_){}
+  $('modal').innerHTML=`<div class="modal"><div class="card"><h3>Add your phone contacts?</h3><p>Import your contacts once. They are saved to your account settings. If they are missing after you sign in again, check the cloud save status in Settings.</p>${importButtons()}<div class="db-actions"><button class="btn sm-btn" onclick="closeM()">Later</button></div></div></div>`;
+}
+const oldContacts=V.contacts,oldHome=V.home,oldSet=V.set;
+V.contacts=()=>`<div class="section-title">Phone contacts (${(S.prefs.phone||[]).length})</div>
+  <div class="card">${importButtons()}<input id="pq" style="margin-top:12px" placeholder="Search phone contacts" value="${esc(S.pq||'')}" oninput="S.pq=this.value;$('plist').innerHTML=phoneRows()"><div id="plist">${phoneRows()}</div>
+  <p class="sm muted" >This call uses your SIM and happens outside the app. Safety Guard does not work on it.</p>${(S.prefs.phone||[]).length?'<button class="btn end sm-btn" onclick="clearPhones()">Remove all</button>':''}</div>`+oldContacts();
+const guardCard=()=>`<div class="card" >${tog('guard','🛡️ Safety Guard',S.prefs.guard)}<p class="sm muted">In-app calls will ask the other person for permission. If allowed, recording starts when a threat, abuse or a request for help is detected and continues until the call ends.</p></div>`;
+V.home=()=>guardCard()+oldHome();
+V.set=()=>profileCard()+`<div class="section-title">Safety Guard</div>${guardCard()}<div class="card" >
+  ${tog('guardStrict','End the call if permission is not given',S.prefs.guardStrict)}
+  <div class="set-row"><span>Speech language (when you allow)</span><select class="sel" onchange="setPref('lang',this.value)">${[['ur-PK','Urdu'],['en-US','English'],['hi-IN','Hindi']].map(([k,l])=>`<option value="${k}" ${(S.prefs.lang||'ur-PK')===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="set-row"><span>Your own words (comma separated)</span></div><textarea class="ta" id="gw" onchange="setPref('words',this.value)">${esc(S.prefs.words||'')}</textarea></div>`+oldSet();
+
+/* ---------- CHATS v3: direct and group chats, reply, delete, clear, copy ---------- */
+const chatCache={};
+S.chat=null;S.msgs=[];S.draft='';S.chatList=[];S.chatSig='';S.msgSig='';S.urlCache={};S.replyTo=null;
+let vrec=null;
+const MSG_COLS='id,sender_id,recipient_id,group_id,reply_to,body,kind,media_path,duration_ms,created_at';
+const fmtTime=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const fmtDur=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const dayLabel=t=>{const d=new Date(t),n=new Date(),y=new Date();y.setDate(n.getDate()-1);
+  if(d.toDateString()===n.toDateString())return 'Today';
+  if(d.toDateString()===y.toDateString())return 'Yesterday';
+  return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})};
+const avColor=id=>AV_COLORS[(String(id||'').charCodeAt(0)||0)%AV_COLORS.length];
+const peerAv=(p,cls)=>`<div class="avatar ${cls||''}" style="background:${avColor(p.id)}">${p.avatar?`<img src="${p.avatar}" alt="">`:initial(p.username||p.name)}</div>`;
+const convId=c=>c.type+':'+c.id;
+const targetOf=c=>c.type==='g'?{group_id:c.id}:{recipient_id:c.id};
+function visibleMsg(m,c){
+  if((S.prefs.hidden||[]).includes(m.id))return false;
+  const cl=(S.prefs.cleared||{})[convId(c)];
+  return !(cl&&new Date(m.created_at)<=new Date(cl));
+}
+async function syncAvatar(d){if(sb&&S.user)await sb.from('profiles').update({avatar:d}).eq('id',S.user.id)}
+async function peerInfo(ids){
+  const need=[...new Set(ids)].filter(id=>!chatCache[id]);
+  if(need.length){const {data}=await sb.from('profiles').select('id,username,call_code,avatar').in('id',need);(data||[]).forEach(p=>chatCache[p.id]=p)}
+  return ids.map(id=>chatCache[id]||{id,username:'Unknown user',call_code:''});
+}
+function preview(m){
+  if(!m)return 'No messages yet';
+  if(m.kind==='voice')return 'Voice message';
+  if(m.kind==='video')return 'Video message';
+  return esc((m.body||'').slice(0,40));
+}
+async function mediaUrl(path){
+  if(!path)return '';
+  if(S.urlCache[path])return S.urlCache[path];
+  const {data,error}=await sb.storage.from('chat-media').createSignedUrl(path,3600);
+  if(error)return '';
+  S.urlCache[path]=data.signedUrl;return data.signedUrl;
+}
+async function loadGroups(){
+  if(!sb||!S.user)return [];
+  const {data:gm}=await sb.from('group_members').select('group_id,role').eq('user_id',S.user.id);
+  const ids=(gm||[]).map(x=>x.group_id);
+  if(!ids.length)return [];
+  const {data:gs}=await sb.from('groups').select('id,name,created_by').in('id',ids);
+  return (gs||[]).map(g=>({...g,role:(gm.find(x=>x.group_id===g.id)||{}).role}));
+}
+async function loadChatList(){
+  if(!sb||!S.user)return S.chatList;
+  const me=S.user.id;
+  const groups=await loadGroups();
+  const gids=groups.map(g=>g.id);
+  const [dm,gmsg]=await Promise.all([
+    sb.from('messages').select(MSG_COLS).is('group_id',null).or(`sender_id.eq.${me},recipient_id.eq.${me}`).order('created_at',{ascending:false}).limit(500),
+    gids.length?sb.from('messages').select(MSG_COLS).in('group_id',gids).order('created_at',{ascending:false}).limit(500):Promise.resolve({data:[]})
+  ]);
+  if(dm.error){console.warn('Chats:',dm.error.message);return S.chatList}
+  const direct={},grp={};
+  for(const m of dm.data||[]){const peer=m.sender_id===me?m.recipient_id:m.sender_id;if(!(peer in direct)&&visibleMsg(m,{type:'d',id:peer}))direct[peer]=m}
+  for(const m of gmsg.data||[]){if(!(m.group_id in grp)&&visibleMsg(m,{type:'g',id:m.group_id}))grp[m.group_id]=m}
+  (S.prefs.chatPeers||[]).forEach(p=>{if(!(p.id in direct))direct[p.id]=null});
+  const dids=Object.keys(direct);
+  const infos=await peerInfo(dids);
+  const items=dids.map((id,i)=>({type:'d',id,name:infos[i].username,avatar:infos[i].avatar,code:infos[i].call_code,last:direct[id]}));
+  groups.forEach(g=>items.push({type:'g',id:g.id,name:g.name,last:grp[g.id]||null}));
+  return items.sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
+}
+async function loadThread(){
+  if(!sb||!S.user||!S.chat)return;
+  const c=S.chat,me=S.user.id,key=convId(c);
+  let q=sb.from('messages').select(MSG_COLS);
+  q=c.type==='g'?q.eq('group_id',c.id):q.is('group_id',null).or(`and(sender_id.eq.${me},recipient_id.eq.${c.id}),and(sender_id.eq.${c.id},recipient_id.eq.${me})`);
+  const {data,error}=await q.order('created_at',{ascending:true}).limit(300);
+  if(error||!S.chat||convId(S.chat)!==key)return;
+  const rows=(data||[]).filter(m=>visibleMsg(m,c));
+  await Promise.all(rows.filter(m=>m.media_path).map(m=>mediaUrl(m.media_path)));
+  if(c.type==='g')await peerInfo([...new Set(rows.map(m=>m.sender_id))]);
+  const sig=rows.map(m=>m.id).join(',');
+  const changed=sig!==S.msgSig;
+  S.msgs=rows;S.msgSig=sig;
+  if(changed&&S.view==='chat'&&!vrec)render();
+}
+function openChat(type,id,name){
+  const found=(S.chatList||[]).find(x=>x.type===type&&x.id===id);
+  const info=type==='d'?(chatCache[id]||{}):{};
+  S.chat={type,id,name:name||found?.name||info.username||'User',avatar:found?.avatar||info.avatar||'',code:found?.code||info.call_code||''};
+  S.msgs=[];S.msgSig='';S.draft='';S.replyTo=null;render();loadThread();
+}
+function closeChat(){if(vrec)stopRecord(false);S.chat=null;S.msgs=[];S.draft='';S.replyTo=null;render()}
+async function sendChat(){
+  const body=(S.draft||'').trim();
+  if(!body||!S.chat||!sb)return;
+  if(body.length>1000)return toast('Message too long (max 1000 characters)');
+  const row={sender_id:S.user.id,kind:'text',body,reply_to:S.replyTo||null,...targetOf(S.chat)};
+  S.draft='';S.replyTo=null;render();
+  const {error}=await sb.from('messages').insert(row);
+  if(error)return toast('Not sent: '+error.message);
+  await loadThread();
+}
+function replyBar(){
+  if(!S.replyTo)return '';
+  const q=S.msgs.find(x=>String(x.id)===String(S.replyTo));
+  const t=q?(q.kind==='text'?(q.body||''):q.kind==='voice'?'Voice message':'Video message'):'Message';
+  return `<div class="reply-bar"><div class="grow" style="min-width:0"><b>Replying</b><div class="sm muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.slice(0,80))}</div></div><button class="wa-ibtn" style="color:#333" onclick="cancelReply()" aria-label="Cancel reply">${ic('x',18)}</button></div>`;
+}
+function cancelReply(){S.replyTo=null;render()}
+function pasteIntoDraft(){
+  closeM();
+  navigator.clipboard?.readText().then(t=>{S.draft=(S.draft||'')+t;render()}).catch(()=>toast('Clipboard not available. Long-press the text box to paste.'));
+}
+function msgMenu(id){
+  const m=S.msgs.find(x=>String(x.id)===String(id));if(!m)return;
+  const mine=m.sender_id===S.user.id;
+  const b=(fn,label,cls)=>`<button class="btn sm-btn ${cls||''}" onclick="${fn}">${label}</button>`;
+  const preview=m.kind==='text'?(m.body||'').slice(0,120):(m.kind==='voice'?'Voice message':'Video message');
+  $('modal').innerHTML=`<div class="modal"><div class="card"><h3>Message</h3><p class="sm muted">${esc(preview)}</p><div class="db-actions" style="flex-wrap:wrap">${b(`replyTo('${m.id}')`,'Reply')}${m.kind==='text'?b(`copyMsg('${m.id}')`,'Copy'):''}${b(`deleteForMe('${m.id}')`,'Delete for me','end')}${mine?b(`deleteForAll('${m.id}')`,'Delete for everyone','end'):''}<button class="btn sm-btn" onclick="closeM()">Cancel</button></div></div></div>`;
+}
+function replyTo(id){closeM();S.replyTo=String(id);render()}
+function copyMsg(id){
+  closeM();const m=S.msgs.find(x=>String(x.id)===String(id));if(!m)return;
+  navigator.clipboard?.writeText(m.body||'').then(()=>toast('Copied')).catch(()=>toast('Copy not supported'));
+}
+function deleteForMe(id){
+  closeM();
+  S.prefs.hidden=[...(S.prefs.hidden||[]),Number(id)];savePrefs();
+  S.msgs=S.msgs.filter(x=>String(x.id)!==String(id));S.msgSig=S.msgs.map(x=>x.id).join(',');
+  render();
+}
+async function deleteForAll(id){
+  closeM();
+  const m=S.msgs.find(x=>String(x.id)===String(id));if(!m)return;
+  if(!confirm('Delete this message for everyone?'))return;
+  const {error}=await sb.from('messages').delete().eq('id',id).eq('sender_id',S.user.id);
+  if(error)return toast(error.message);
+  if(m.media_path)await sb.storage.from('chat-media').remove([m.media_path]);
+  S.msgs=S.msgs.filter(x=>String(x.id)!==String(id));S.msgSig=S.msgs.map(x=>x.id).join(',');
+  render();toast('Deleted for everyone');
+}
+function clearChat(){
+  if(!S.chat)return;
+  if(!confirm('Clear this chat on this account? Other people still keep their copy.'))return;
+  S.prefs.cleared={...(S.prefs.cleared||{}),[convId(S.chat)]:new Date().toISOString()};
+  savePrefs();S.msgs=[];S.msgSig='';closeM();render();toast('Chat cleared');
+}
+function chatMenu(){
+  const g=S.chat?.type==='g';
+  $('modal').innerHTML=`<div class="modal"><div class="card"><h3>${esc(S.chat.name)}</h3><div class="db-actions" style="flex-direction:column;align-items:stretch">${g?'<button class="btn sm-btn" onclick="groupInfo()">Group info</button>':''}<button class="btn sm-btn" onclick="pasteIntoDraft()">Paste into message</button><button class="btn end sm-btn" onclick="clearChat()">Clear chat (for me)</button><button class="btn sm-btn" onclick="closeM()">Close</button></div></div></div>`;
+}
+/* voice and video messages */
+async function startRecord(mode){
+  if(!S.chat||vrec)return;
+  if(!window.MediaRecorder||!navigator.mediaDevices)return toast('Recording is not supported in this browser');
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia(mode==='video'?{audio:true,video:{facingMode:'user',width:480,height:480}}:{audio:true})}
+  catch(_){return toast('Allow microphone'+(mode==='video'?' and camera':'')+' permission')}
+  const type=mode==='video'
+    ?(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?'video/webm;codecs=vp8,opus':'video/webm')
+    :(MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm');
+  const r={stream,mode,type,chunks:[],start:Date.now(),send:false,target:targetOf(S.chat),reply:S.replyTo||null};
+  r.mr=new MediaRecorder(stream,{mimeType:type});
+  r.mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};
+  r.mr.onstop=()=>finishRecord(r);
+  r.mr.start(250);
+  r.timer=setInterval(()=>{
+    const t=$('recT');if(t)t.textContent=fmtDur(Date.now()-r.start);
+    if(Date.now()-r.start>=(mode==='video'?30000:120000))stopRecord(true);
+  },250);
+  vrec=r;render();
+  if(mode==='video')setTimeout(()=>{const v=$('recV');if(v)v.srcObject=stream},0);
+}
+function stopRecord(send){
+  const r=vrec;if(!r)return;
+  r.send=send;clearInterval(r.timer);
+  try{if(r.mr.state!=='inactive')r.mr.stop()}catch(_){}
+  r.stream.getTracks().forEach(t=>t.stop());
+}
+async function finishRecord(r){
+  vrec=null;
+  if(!r.send){render();return}
+  const blob=new Blob(r.chunks,{type:r.type});
+  if(blob.size<1000){toast('Recording too short');render();return}
+  const path=`${S.user.id}/${crypto.randomUUID()}.webm`;
+  toast('Sending...');
+  const up=await sb.storage.from('chat-media').upload(path,blob,{contentType:r.type});
+  if(up.error){render();return toast('Upload failed: '+up.error.message)}
+  const {error}=await sb.from('messages').insert({sender_id:S.user.id,kind:r.mode,media_path:path,duration_ms:Date.now()-r.start,reply_to:r.reply,...r.target});
+  if(error)return toast('Not sent: '+error.message);
+  S.replyTo=null;
+  await loadThread();
+  if(S.view==='chat')render();
+}
+function actHtml(){
+  if((S.draft||'').trim())return `<button class="wa-btn" onclick="sendChat()" aria-label="Send">${ic('send',20)}</button>`;
+  return `<button class="wa-btn" onclick="startRecord('voice')" aria-label="Voice message">${ic('mic',20)}</button><button class="wa-btn" onclick="startRecord('video')" aria-label="Video message">${ic('video',20)}</button>`;
+}
+function quoteHtml(m){
+  if(!m.reply_to)return '';
+  const q=S.msgs.find(x=>String(x.id)===String(m.reply_to));
+  const t=q?(q.kind==='text'?(q.body||''):q.kind==='voice'?'Voice message':'Video message'):'Original message';
+  return `<div class="quote">${esc(t.slice(0,80))}</div>`;
+}
+function msgHtml(m){
+  const mine=m.sender_id===S.user.id,url=m.media_path?(S.urlCache[m.media_path]||''):'';
+  let inner;
+  if(m.kind==='voice')inner=url?`<audio controls preload="metadata" src="${url}" style="width:230px"></audio>`:'<span class="sm">Loading voice message...</span>';
+  else if(m.kind==='video')inner=url?`<video controls playsinline preload="metadata" src="${url}" style="width:240px;max-height:320px;border-radius:8px"></video>`:'<span class="sm">Loading video...</span>';
+  else inner=`<span>${esc(m.body||'')}</span>`;
+  const who=(S.chat?.type==='g'&&!mine)?`<div class="wa-who" style="color:${avColor(m.sender_id)}">${esc((chatCache[m.sender_id]||{}).username||'Member')}</div>`:'';
+  return `<div class="wa-msg ${mine?'wa-out':'wa-inc'}" onclick="msgMenu('${m.id}')">${who}${quoteHtml(m)}${inner}<span class="wa-time">${fmtTime(m.created_at)}</span></div>`;
+}
+function threadHtml(){
+  const c=S.chat;
+  let last='';
+  const body=S.msgs.length?S.msgs.map(m=>{const d=dayLabel(m.created_at);const sep=d!==last?`<div class="day"><span>${d}</span></div>`:'';last=d;return sep+msgHtml(m)}).join(''):'<p class="sm" style="color:#667781;margin:auto">No messages yet. Say hello.</p>';
+  setTimeout(()=>{const t=$('thread');if(t)t.scrollTop=t.scrollHeight},0);
+  const foot=vrec
+    ?`<div class="wa-rec"><span class="rdot"></span><span id="recT">00:00</span>${vrec.mode==='video'?'<video id="recV" muted playsinline autoplay class="recv"></video>':''}<span style="flex:1"></span><button class="wa-btn ghost" onclick="stopRecord(false)" aria-label="Cancel">${ic('trash',20)}</button></div><button class="wa-btn" onclick="stopRecord(true)" aria-label="Send">${ic('send',20)}</button>`
+    :`<button class="wa-btn ghost" onclick="pasteIntoDraft()" aria-label="Paste">${ic('paste',18)}</button><input class="wa-in" id="chatIn" placeholder="Message" value="${esc(S.draft)}" oninput="S.draft=this.value;$('wa-act').innerHTML=actHtml()" onkeydown="if(event.key==='Enter')sendChat()" maxlength="1000"><span id="wa-act" style="display:flex;gap:8px">${actHtml()}</span>`;
+  return `<div class="wa">
+    <div class="wa-head"><button class="wa-ibtn" onclick="closeChat()" aria-label="Back">${ic('back',22)}</button>
+      <div class="wa-hdr-tap" onclick="${c.type==='g'?'groupInfo()':'chatMenu()'}">${peerAv({id:c.id,username:c.name,avatar:c.avatar},'wa-av')}<div style="min-width:0"><b>${esc(c.name)}</b><div class="sm">${c.type==='g'?'Group':'Number '+esc(c.code||'')}</div></div></div>
+      <button class="wa-ibtn" onclick="chatMenu()" aria-label="More">${ic('more',20)}</button></div>
+    <div class="wa-body" id="thread">${body}</div>
+    ${replyBar()}
+    <div class="wa-foot">${foot}</div>
+  </div>`;
+}
+/* new chat, groups */
+function openNewMenu(){
+  $('modal').innerHTML=`<div class="modal"><div class="card"><h3>New</h3><div class="db-actions" style="flex-direction:column;align-items:stretch"><button class="btn sm-btn" onclick="openAddChat()">New chat (by number)</button><button class="btn sm-btn" onclick="openNewGroup()">New group</button><button class="btn sm-btn" onclick="closeM()">Cancel</button></div></div></div>`;
+}
+function openAddChat(){
+  $('modal').innerHTML=`<div class="modal"><div class="card"><h3>New chat</h3><p>Enter the 6-digit number of the person you want to message.</p><input id="newNum" inputmode="numeric" maxlength="6" placeholder="6-digit number"><div class="db-actions"><button class="btn sm-btn" onclick="closeM()">Cancel</button><button class="btn sm-btn" onclick="addChatByNumber()">Start chat</button></div></div></div>`;
+}
+async function addChatByNumber(){
+  const num=($('newNum')?.value||'').replace(/\D/g,'');
+  if(!/^\d{6}$/.test(num))return toast('Enter a 6-digit number');
+  if(num===S.code)return toast('That is your own number');
+  const {data,error}=await sb.from('profiles').select('id,username,call_code,avatar').eq('call_code',num).maybeSingle();
+  if(error)return toast(error.message);
+  if(!data)return toast('No user found with this number');
+  chatCache[data.id]=data;
+  const list=S.prefs.chatPeers||[];
+  if(!list.some(p=>p.id===data.id)){list.push({id:data.id});S.prefs.chatPeers=list;savePrefs()}
+  closeM();openChat('d',data.id,data.username);
+}
+function openNewGroup(){
+  $('modal').innerHTML=`<div class="modal"><div class="card"><h3>New group</h3><input id="gName" maxlength="60" placeholder="Group name"><label class="af">Member numbers (optional, separated by commas)</label><textarea id="gNums" class="ta" placeholder="e.g. 123456, 654321"></textarea><div class="db-actions"><button class="btn sm-btn" onclick="closeM()">Cancel</button><button class="btn sm-btn" onclick="createGroup()">Create</button></div></div></div>`;
+}
+async function addMembersByNumbers(gid,nums){
+  let n=0;
+  for(const num of nums){
+    if(num===S.code)continue;
+    const {data}=await sb.from('profiles').select('id,username,call_code,avatar').eq('call_code',num).maybeSingle();
+    if(!data)continue;
+    chatCache[data.id]=data;
+    const {error}=await sb.from('group_members').insert({group_id:gid,user_id:data.id,role:'member'});
+    if(!error)n++;
+  }
+  return n;
+}
+async function createGroup(){
+  const name=($('gName')?.value||'').trim();
+  if(!name)return toast('Enter a group name');
+  const nums=[...new Set(($('gNums')?.value||'').split(/[\s,]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length===6))];
+  const {data:g,error}=await sb.from('groups').insert({name,created_by:S.user.id}).select('id,name').single();
+  if(error)return toast(error.message);
+  const {error:e2}=await sb.from('group_members').insert({group_id:g.id,user_id:S.user.id,role:'admin'});
+  if(e2)return toast(e2.message);
+  const added=await addMembersByNumbers(g.id,nums);
+  closeM();toast('Group created'+(added?' with '+added+' member(s)':''));
+  openChat('g',g.id,g.name);
+}
+async function groupInfo(){
+  if(!S.chat||S.chat.type!=='g')return;
+  const gid=S.chat.id,me=S.user.id;
+  const {data:mem}=await sb.from('group_members').select('user_id,role').eq('group_id',gid);
+  const {data:gr}=await sb.from('groups').select('created_by').eq('id',gid).maybeSingle();
+  const infos=await peerInfo((mem||[]).map(x=>x.user_id));
+  const isAdmin=(mem||[]).some(x=>x.user_id===me&&x.role==='admin');
+  const rows=(mem||[]).map((x,i)=>{const p=infos[i];return `<div class="wa-row" style="cursor:default">${peerAv(p,'')}<div class="grow"><b>${esc(p.username)}${p.id===me?' (You)':''}</b><div class="sm muted">${x.role==='admin'?'Admin':'Member'}</div></div>${isAdmin&&x.user_id!==me?`<button class="btn end sm-btn" onclick="removeMember('${x.user_id}')">Remove</button>`:''}</div>`}).join('');
+  const isOwner=gr?.created_by===me;
+  $('modal').innerHTML=`<div class="modal"><div class="card" style="max-height:80vh;overflow:auto"><h3>${esc(S.chat.name)}</h3><p class="sm muted">${(mem||[]).length} member(s)</p>${rows}${isAdmin?`<label class="af">Add member by number</label><div class="save-form"><input id="addNum" inputmode="numeric" maxlength="6" placeholder="6-digit number"><button class="btn sm-btn" onclick="addMemberFromBox()">Add</button></div>`:''}<div class="db-actions">${isOwner?'<button class="btn end sm-btn" onclick="deleteGroup()">Delete group</button>':'<button class="btn end sm-btn" onclick="leaveGroup()">Leave group</button>'}<button class="btn sm-btn" onclick="closeM()">Close</button></div></div></div>`;
+}
+async function addMemberFromBox(){
+  const num=($('addNum')?.value||'').replace(/\D/g,'');
+  if(!/^\d{6}$/.test(num))return toast('Enter a 6-digit number');
+  const n=await addMembersByNumbers(S.chat.id,[num]);
+  if(!n)return toast('Member not added (not found or already in group)');
+  toast('Member added');groupInfo();
+}
+async function removeMember(uid){
+  const {error}=await sb.from('group_members').delete().eq('group_id',S.chat.id).eq('user_id',uid);
+  if(error)return toast(error.message);
+  toast('Member removed');groupInfo();
+}
+async function leaveGroup(){
+  if(!confirm('Leave this group?'))return;
+  await sb.from('group_members').delete().eq('group_id',S.chat.id).eq('user_id',S.user.id);
+  closeM();S.chat=null;S.msgs=[];render();
+}
+async function deleteGroup(){
+  if(!confirm('Delete this group for everyone? All its messages will be removed.'))return;
+  const {error}=await sb.from('groups').delete().eq('id',S.chat.id);
+  if(error)return toast(error.message);
+  closeM();S.chat=null;S.msgs=[];render();
+}
+Object.assign(V,{chat(){
+  if(!sb)return `<div class="card notice">Chats need the backend. Set up Supabase first.</div>`;
+  if(S.chat)return threadHtml();
+  const list=S.chatList||[];
+  const rows=list.length?list.map(it=>`<div class="wa-row" onclick="openChat('${it.type}','${it.id}')">${peerAv({id:it.id,username:it.name,avatar:it.avatar},'')}<div class="grow" style="min-width:0"><b>${esc(it.name)}</b>${it.type==='g'?'<span class="sm muted"> (group)</span>':''}<div class="sm muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${preview(it.last)}</div></div><span class="sm muted">${it.last?fmtTime(it.last.created_at):''}</span></div>`).join(''):emptyHtml('chat','No chats yet');
+  return `<div class="section-title">Chats</div><div class="card">${rows}</div><button class="fab" onclick="openNewMenu()" aria-label="New">${ic('plus',26)}</button>`;
+}});
+setInterval(async()=>{
+  if(!sb||!S.user||S.view!=='chat')return;
+  if(S.chat){await loadThread();return}
+  const list=await loadChatList();
+  const sig=list.map(x=>x.type+x.id+':'+(x.last?.id||'')+':'+(x.avatar?'a':'')).join('|');
+  if(sig!==S.chatSig){S.chatSig=sig;S.chatList=list;render()}
+},2500);
+
+loadPrefs();
+setInterval(()=>DB.flush(),5000);
+(async function init(){
+  if(!sb)return renderAuth();
+  const q=new URLSearchParams(URL_AT_LOAD.replace(/^#/,''));
+  const {data}=await sb.auth.getSession();
+  let session=data.session;
+  if(session?.user.is_anonymous){await sb.auth.signOut();session=null}
+  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.user)location.reload()});
+  if(session&&q.get('type')==='recovery'){A.mode='newpass';return renderAuth()}
+  if(session)return afterLogin(session.user);
+  if(q.get('error_description')){A.msg=q.get('error_description');history.replaceState(null,'',backUrl())}
+  renderAuth();
+})();
+</script>
+</body>
+</html>
